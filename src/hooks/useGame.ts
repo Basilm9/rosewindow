@@ -1,26 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useMachine } from '@xstate/react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Game } from '../engine/game'
-import { findPlacementViolation } from '../engine/placementValidator'
 import type { PlacementViolation } from '../engine/errors'
 import type { BeamPath, BeamSegment } from '../engine/beamTracer'
 import { traceBeam } from '../engine/beamTracer'
-import { calculateScore } from '../engine/scoreCalculator'
 import type { ScoreLine } from '../engine/scoreCalculator'
 import type { CellConstraint, Position } from '../engine/types'
-import { gameMachine } from '../machine/gameMachine'
 import { statePath } from '@controller/gameStatechart'
+import type { GameStatechartEvent } from '@controller/gameStatechart'
+import { GameController } from '@controller/GameController'
+import type { GameSnapshot } from '@controller/GameController'
 import { fastForward } from '../dev/autoPlayer'
 import { sfx } from '../dev/sfx'
 import { replaySession, saveSession } from './runSession'
 import type { RunSession } from './runSession'
 
-type UseMachineResult = ReturnType<typeof useGameActor>
-
 export interface UseGameResult {
   game: Game
-  snapshot: UseMachineResult[0]
-  send: UseMachineResult[1]
+  snapshot: GameSnapshot
+  send: (event: GameStatechartEvent) => void
   /** Bumped on every engine event; belt-and-braces reactivity alongside machine transitions. */
   eventCount: number
   seed: number
@@ -51,10 +48,6 @@ export interface UseGameResult {
   roundBurst: { round: number; delta: number; key: number } | null
   /** Objective points the window would earn right now (engine scorer, presentation only). */
   objectiveLines: readonly ScoreLine[]
-}
-
-function useGameActor(game: Game, skipAnimations: boolean) {
-  return useMachine(gameMachine, { input: { game, skipAnimations } })
 }
 
 export function cellKey(position: Position): string {
@@ -103,23 +96,44 @@ export function useGame(session?: RunSession): UseGameResult {
   const flashKey = useRef(0)
   const beamKey = useRef(0)
 
-  const [snapshot, actorSend, actorRef] = useGameActor(game, false)
-  const send: UseMachineResult[1] = useCallback(
-    (event) => {
-      if (!actorRef.getSnapshot().can(event)) return
-      actorSend(event)
+  // One controller per game: a new game (another seed) gets a new controller.
+  const [owned, setOwned] = useState(() => ({ game, controller: new GameController(game) }))
+  let controller = owned.controller
+  if (owned.game !== game) {
+    const next = { game, controller: new GameController(game) }
+    setOwned(next)
+    controller = next.controller
+  }
+  useEffect(() => {
+    controller.start()
+    return () => controller.stop()
+  }, [controller])
+  const subscribe = useCallback((listener: () => void) => controller.subscribe(listener), [controller])
+  const getSnapshot = useCallback(() => controller.getSnapshot(), [controller])
+  const snapshot = useSyncExternalStore(subscribe, getSnapshot)
+  const send = useCallback(
+    (event: GameStatechartEvent) => {
+      if (event.type === 'BEAM_ANIMATION_DONE') {
+        controller.beamAnimationDone()
+        return
+      }
       if (
-        session &&
-        targetRound === 1 &&
-        ['CHOOSE_PATTERN', 'SELECT_DIE', 'PLACE_DIE', 'REFRESH_DRAFT', 'CANCEL_SELECTION'].includes(
-          event.type,
-        )
-      ) {
+        event.type !== 'CHOOSE_PATTERN' &&
+        event.type !== 'SELECT_DIE' &&
+        event.type !== 'PLACE_DIE' &&
+        event.type !== 'CANCEL_SELECTION' &&
+        event.type !== 'REFRESH_DRAFT'
+      )
+        return
+      // Recorded exactly as before: every action the statechart could take (refusals included).
+      const allowed = controller.can(event)
+      controller.dispatch(event)
+      if (allowed && session && targetRound === 1) {
         actions.current.push(event)
         saveSession({ ...session, actions: actions.current })
       }
     },
-    [actorSend, actorRef, session, targetRound],
+    [controller, session, targetRound],
   )
 
   const path = statePath(snapshot)
@@ -224,38 +238,9 @@ export function useGame(session?: RunSession): UseGameResult {
    * Deliberately recomputed every render: selection emits no engine event, so a
    * memo would go stale exactly when the hand changes.
    */
-  const legalPreview = new Map<string, PlacementViolation | null>()
-  {
-    const hand = game.hand
-    const gameWindow = game.window
-    if (hand !== null && gameWindow !== null) {
-      for (let row = 0; row < gameWindow.gridSize; row++) {
-        for (let col = 0; col < gameWindow.gridSize; col++) {
-          const target: Position = { row, col }
-          legalPreview.set(
-            cellKey(target),
-            findPlacementViolation({
-              grid: gameWindow.dice,
-              constraints: gameWindow.constraints,
-              pool: [hand],
-              die: hand,
-              target,
-            }),
-          )
-        }
-      }
-    }
-  }
+  const legalPreview = new Map(controller.legalPreview())
 
-  const objectiveLines =
-    game.window === null
-      ? []
-      : calculateScore({
-          grid: game.window.dice,
-          objectives: game.objectives,
-          beamTotal: 0,
-          tiers: game.config.tiers,
-        }).lines
+  const objectiveLines = controller.objectiveLines()
 
   return {
     game,
@@ -280,6 +265,5 @@ export function useGame(session?: RunSession): UseGameResult {
   }
 }
 
-/** Dot path of the machine state ('setup', 'round.draft', 'round.illuminate', 'gameOver'). */
 /** @deprecated Moved to `@controller/gameStatechart`; removed in prompt 59. */
 export { statePath }

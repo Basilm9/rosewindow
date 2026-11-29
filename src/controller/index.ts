@@ -5,4 +5,18 @@
  * @packageDocumentation
  */
 export { gameStatechart, statePath } from './gameStatechart'
-export type { GameStatechartInput, GameStatechartContext, GameStatechartEvent } from './gameStatechart'
+export type {
+  GameStatechartInput,
+  GameStatechartContext,
+  GameStatechartEvent,
+  PlacementRejection,
+  StateValueHolder,
+} from './gameStatechart'
+export { GameController, refractionOf } from './GameController'
+export type {
+  GameAction,
+  GameSnapshot,
+  GameReadModel,
+  GameFeedback,
+  GameControllerOptions,
+} from './GameController'
