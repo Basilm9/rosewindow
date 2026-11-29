@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Game } from '../engine/game'
 import type { PlacementViolation } from '../engine/errors'
-import type { BeamPath, BeamSegment } from '../engine/beamTracer'
-import { traceBeam } from '../engine/beamTracer'
+import type { BeamPath } from '../engine/beamTracer'
 import type { ScoreLine } from '../engine/scoreCalculator'
 import type { CellConstraint, Position } from '../engine/types'
 import { statePath } from '@controller/gameStatechart'
 import type { GameStatechartEvent } from '@controller/gameStatechart'
 import { GameController } from '@controller/GameController'
 import type { GameSnapshot } from '@controller/GameController'
+import { BeamAnimationController } from '@controller/BeamAnimationController'
 import { fastForward } from '../dev/autoPlayer'
 import { sfx } from '../dev/sfx'
 import { replaySession, saveSession } from './runSession'
@@ -40,8 +40,8 @@ export interface UseGameResult {
   animating: boolean
   /** The machine's illuminate gate calls this when the beam animation finishes. */
   onBeamDone: () => void
-  /** Fires per struck die during the beam animation (lights the glass). */
-  onBeamStrike: (segment: BeamSegment, index: number, multiplier: number) => void
+  /** Plays each beam; the board's beam layer draws its steps. */
+  beamPlayback: BeamAnimationController
   /** Running tally of the beam currently animating: points so far and the live multiplier. */
   beamRun: { points: number; multiplier: number; strikes: number }
   /** The round the beam just finished scoring, shown as a celebration burst. */
@@ -96,13 +96,25 @@ export function useGame(session?: RunSession): UseGameResult {
   const flashKey = useRef(0)
   const beamKey = useRef(0)
 
-  // One controller per game: a new game (another seed) gets a new controller.
-  const [owned, setOwned] = useState(() => ({ game, controller: new GameController(game) }))
-  let controller = owned.controller
+  // The beam controller reports completion through this ref, so it always runs the latest onBeamDone.
+  const onBeamDoneRef = useRef<() => void>(() => {})
+  // One pair of controllers per game: a new game (another seed) gets new controllers.
+  const makeControllers = (forGame: Game) => ({
+    game: forGame,
+    controller: new GameController(forGame),
+    beamController: new BeamAnimationController(forGame, () => onBeamDoneRef.current(), {
+      reducedMotion:
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    }),
+  })
+  const [owned, setOwned] = useState(() => makeControllers(game))
+  let { controller, beamController } = owned
   if (owned.game !== game) {
-    const next = { game, controller: new GameController(game) }
+    const next = makeControllers(game)
     setOwned(next)
     controller = next.controller
+    beamController = next.beamController
   }
   useEffect(() => {
     controller.start()
@@ -139,20 +151,6 @@ export function useGame(session?: RunSession): UseGameResult {
   const path = statePath(snapshot)
   const animating = path === 'round.illuminate'
 
-  // A resumed/pre-advanced blocked draft can illuminate during actor startup,
-  // before React installs the event subscription. Recover that exact beam from
-  // the immutable entry sequence and unchanged board so the animation gate can finish.
-  useEffect(() => {
-    if (!animating || beam !== null || game.window === null) return
-    const entry = game.entrySequence[game.roundScores.length - 1]
-    if (!entry) return
-    beamKey.current += 1
-    setBeam({
-      path: traceBeam(game.window.dice, entry.toData(), game.config.multiplierCap),
-      key: beamKey.current,
-    })
-  }, [animating, beam, game])
-
   // The machine guards illegal placements before the engine sees them, so its
   // context is the authoritative rejection source for the view.
   const machineRejection = snapshot.context.lastRejection
@@ -188,11 +186,6 @@ export function useGame(session?: RunSession): UseGameResult {
           setRejection(null)
           sfx.place()
           break
-        case 'beamTraced':
-          beamKey.current += 1
-          setBeam({ path: event.path.toData(), key: beamKey.current })
-          setBeamRun({ points: 0, multiplier: 1, strikes: 0 })
-          break
         case 'roundForfeited':
           setForfeitNotice(event.round)
           break
@@ -215,22 +208,48 @@ export function useGame(session?: RunSession): UseGameResult {
     send({ type: 'BEAM_ANIMATION_DONE' })
   }, [send])
 
-  const onBeamStrike = useCallback((segment: BeamSegment, _index: number, multiplier: number) => {
-    if (segment.die !== null) {
-      setBeamRun((run) => ({
-        points: run.points + segment.points,
-        multiplier,
-        strikes: run.strikes + 1,
-      }))
-      setLitCells((prev) => {
-        const next = new Set(prev)
-        next.add(cellKey(segment.position))
-        return next
-      })
-      flashKey.current += 1
-      setLastLit({ position: segment.position, key: flashKey.current })
+  onBeamDoneRef.current = onBeamDone
+
+  // The beam controller plays every traced beam; this listener mirrors it into the
+  // board's beam state, the running tally and the lit glass. A run restored onto a
+  // blocked draft illuminated before anything listened: recover() replays its beam.
+  // Pausing the run pauses the beam (FR-17.1).
+  useEffect(() => {
+    const removeListener = beamController.addPlaybackListener({
+      onStart: (path) => {
+        beamKey.current += 1
+        setBeam({ path: path.toData(), key: beamKey.current })
+        setBeamRun({ points: 0, multiplier: 1, strikes: 0 })
+      },
+      onStep: (step, run) => {
+        if (step.segment.die === null) return
+        setBeamRun(run)
+        setLitCells((prev) => {
+          const next = new Set(prev)
+          next.add(cellKey(step.segment.position))
+          return next
+        })
+        flashKey.current += 1
+        setLastLit({ position: step.segment.position, key: flashKey.current })
+      },
+      onSettled: () => {},
+    })
+    const detach = beamController.attach()
+    if (controller.statePath === 'round.illuminate') beamController.recover()
+    let paused = false
+    const unsubscribe = controller.subscribe(() => {
+      const nowPaused = controller.statePath === 'paused'
+      if (nowPaused && !paused) beamController.pause()
+      if (!nowPaused && paused) beamController.resume()
+      paused = nowPaused
+    })
+    return () => {
+      unsubscribe()
+      detach()
+      removeListener()
+      beamController.dispose()
     }
-  }, [])
+  }, [beamController, controller])
 
   /**
    * Hover-preview legality, computed from the engine's PURE validator for
@@ -258,7 +277,7 @@ export function useGame(session?: RunSession): UseGameResult {
     litCells,
     animating,
     onBeamDone,
-    onBeamStrike,
+    beamPlayback: beamController,
     beamRun,
     roundBurst,
     objectiveLines,

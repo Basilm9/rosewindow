@@ -81,8 +81,7 @@ export function GameScreen({
     beam,
     litCells,
     animating,
-    onBeamDone,
-    onBeamStrike,
+    beamPlayback,
     beamRun,
     roundBurst,
     objectiveLines,
@@ -259,8 +258,7 @@ export function GameScreen({
           onCellClick={(position) => {
             if (game.hand) send({ type: 'PLACE_DIE', position })
           }}
-          onBeamDone={onBeamDone}
-          onBeamStrike={onBeamStrike}
+          beamPlayback={beamPlayback}
         />
         {burst !== null && (
           <>

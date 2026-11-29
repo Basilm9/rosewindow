@@ -29,3 +29,12 @@ export type {
   BeamStatechartEvent,
   BeamStepKind,
 } from './beamStatechart'
+export { BeamAnimationController } from './BeamAnimationController'
+export type {
+  Scheduler,
+  BeamStep,
+  BeamRun,
+  BeamPlaybackListener,
+  BeamPlaybackState,
+  BeamAnimationControllerOptions,
+} from './BeamAnimationController'

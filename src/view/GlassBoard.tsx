@@ -6,7 +6,8 @@ import type { CellConstraint, Die, Direction, Position } from '../engine/types'
 import { ColorConstraint, ValueConstraint } from '../engine/types'
 import { DieFace } from './Die'
 import { BeamLayer } from './BeamLayer'
-import type { BeamPath, BeamSegment } from '../engine/beamTracer'
+import type { BeamPlaybackSource } from './BeamLayer'
+import type { BeamPath } from '../engine/beamTracer'
 import './gameplay.css'
 
 const HELD_VAR = {
@@ -64,8 +65,8 @@ export interface GlassBoardProps {
   lastLit: { position: Position; key: number } | null
   animating: boolean
   onCellClick: (position: Position) => void
-  onBeamDone: () => void
-  onBeamStrike: (segment: BeamSegment, index: number, multiplier: number) => void
+  /** Plays the beam; the layer draws its steps. */
+  beamPlayback: BeamPlaybackSource
 }
 
 function Cell({
@@ -211,8 +212,7 @@ export function GlassBoard({
   lastLit,
   animating,
   onCellClick,
-  onBeamDone,
-  onBeamStrike,
+  beamPlayback,
 }: GlassBoardProps) {
   const boardRef = useRef<HTMLDivElement>(null)
   const [hovered, setHovered] = useState<Position | null>(null)
@@ -284,7 +284,7 @@ export function GlassBoard({
         onKeyDown={onBoardKeyDown}
       >
         {beam !== null && (
-          <BeamLayer key={beam.key} path={beam.path} onDone={onBeamDone} onStrike={onBeamStrike} />
+          <BeamLayer key={beam.key} path={beam.path} playback={beamPlayback} />
         )}
         {window.constraints.map((rowConstraints, row) =>
           rowConstraints.map((constraint, col) => {
