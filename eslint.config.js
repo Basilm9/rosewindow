@@ -192,7 +192,12 @@ export default tseslint.config(
 
   // ---- TSDoc presence at every visibility (new packages only) -------------------------------
   {
-    files: ['src/mvc/**/*.{ts,tsx}', 'src/model/**/*.ts', 'src/controller/**/*.ts'],
+    files: [
+      'src/mvc/**/*.{ts,tsx}',
+      'src/model/**/*.ts',
+      'src/controller/**/*.ts',
+      'src/progression/RunRecorder.ts',
+    ],
     plugins: { jsdoc },
     rules: {
       'jsdoc/require-jsdoc': [

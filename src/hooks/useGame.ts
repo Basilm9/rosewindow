@@ -11,7 +11,8 @@ import type { GameSnapshot } from '@controller/GameController'
 import { BeamAnimationController } from '@controller/BeamAnimationController'
 import { fastForward } from '../dev/autoPlayer'
 import { sfx } from '../dev/sfx'
-import { replaySession, saveSession } from './runSession'
+import { replaySession } from './runSession'
+import { RunRecorder } from '../progression/RunRecorder'
 import type { RunSession } from './runSession'
 
 export interface UseGameResult {
@@ -69,7 +70,13 @@ export function useGame(session?: RunSession): UseGameResult {
   const targetRound = Number.isFinite(rawRound) ? Math.min(9, Math.max(1, Math.trunc(rawRound))) : 1
 
   const initialActions = useRef(session?.actions ?? [])
-  const actions = useRef([...initialActions.current])
+  // Records every action that took effect (GameController's onAction); refusals are never stored.
+  const [recorder] = useState(() => {
+    if (!session) return null
+    const runRecorder = new RunRecorder()
+    runRecorder.begin({ ...session, actions: [...initialActions.current] })
+    return runRecorder
+  })
   const game = useMemo(
     () =>
       initialActions.current.length > 0
@@ -101,7 +108,7 @@ export function useGame(session?: RunSession): UseGameResult {
   // One pair of controllers per game: a new game (another seed) gets new controllers.
   const makeControllers = (forGame: Game) => ({
     game: forGame,
-    controller: new GameController(forGame),
+    controller: new GameController(forGame, { onAction: (action) => recorder?.record(action) }),
     beamController: new BeamAnimationController(forGame, () => onBeamDoneRef.current(), {
       reducedMotion:
         typeof window.matchMedia === 'function' &&
@@ -130,22 +137,15 @@ export function useGame(session?: RunSession): UseGameResult {
         return
       }
       if (
-        event.type !== 'CHOOSE_PATTERN' &&
-        event.type !== 'SELECT_DIE' &&
-        event.type !== 'PLACE_DIE' &&
-        event.type !== 'CANCEL_SELECTION' &&
-        event.type !== 'REFRESH_DRAFT'
+        event.type === 'CHOOSE_PATTERN' ||
+        event.type === 'SELECT_DIE' ||
+        event.type === 'PLACE_DIE' ||
+        event.type === 'CANCEL_SELECTION' ||
+        event.type === 'REFRESH_DRAFT'
       )
-        return
-      // Recorded exactly as before: every action the statechart could take (refusals included).
-      const allowed = controller.can(event)
-      controller.dispatch(event)
-      if (allowed && session && targetRound === 1) {
-        actions.current.push(event)
-        saveSession({ ...session, actions: actions.current })
-      }
+        controller.dispatch(event)
     },
-    [controller, session, targetRound],
+    [controller],
   )
 
   const path = statePath(snapshot)
