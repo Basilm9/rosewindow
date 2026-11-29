@@ -198,6 +198,7 @@ export default tseslint.config(
       'src/controller/**/*.ts',
       'src/progression/RunRecorder.ts',
       'src/progression/PlayerProfile.ts',
+      'src/progression/ChallengeCodec.ts',
     ],
     plugins: { jsdoc },
     rules: {
