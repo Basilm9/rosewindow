@@ -197,6 +197,7 @@ export default tseslint.config(
       'src/model/**/*.ts',
       'src/controller/**/*.ts',
       'src/progression/RunRecorder.ts',
+      'src/progression/PlayerProfile.ts',
     ],
     plugins: { jsdoc },
     rules: {

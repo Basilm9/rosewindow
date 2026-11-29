@@ -4,7 +4,7 @@ import type { RunSession } from './hooks/runSession'
 import { GameScreen } from './view/GameScreen'
 import { RoseArt } from './view/RoseArt'
 import { getLevel, loadProfile, recordRun, saveProfile } from './progression/profile'
-import type { PlayerProfile } from './progression/profile'
+import type { ProfileData } from './progression/profile'
 import { challengeUrl, createChallenge, dailyChallenge, decodeChallenge } from './progression/challenges'
 import type { Game } from './engine/game'
 
@@ -58,7 +58,7 @@ function tutorialSeen(): boolean {
  * Boot order, like any mobile game: a link's run, else the run you left, else a
  * fresh window (first launch starts the guided tutorial on the teaching seed).
  */
-function bootSession(profile: PlayerProfile): RunSession {
+function bootSession(profile: ProfileData): RunSession {
   const fromUrl = sessionFromUrl()
   if (fromUrl) return fromUrl
   const saved = loadSession()
@@ -89,7 +89,7 @@ export default function App() {
     }
   }, [])
 
-  const updateProfile = useCallback((next: PlayerProfile) => {
+  const updateProfile = useCallback((next: ProfileData) => {
     profileRef.current = next
     setProfile(next)
     if (!saveProfile(next)) setToast('Progress can’t be saved in this browser, so it resets on reload.')

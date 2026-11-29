@@ -27,7 +27,7 @@ export interface DailyProgress {
   readonly rewardedQuests: readonly QuestId[]
 }
 
-export interface PlayerProfile {
+export interface ProfileData {
   readonly version: typeof PROFILE_VERSION
   readonly xp: number
   readonly shards: number
@@ -120,7 +120,7 @@ function emptyDay(): DailyProgress {
 }
 
 /** A clean save; constructing it does not read the clock or browser storage. */
-export function createProfile(): PlayerProfile {
+export function createProfile(): ProfileData {
   return {
     version: PROFILE_VERSION,
     xp: 0,
@@ -171,9 +171,9 @@ export function getLevel(xp: number): {
 
 /** Claim exactly once per UTC day; rewards never depend on an unbroken streak. */
 export function claimDailyReward(
-  profile: PlayerProfile,
+  profile: ProfileData,
   date: Date,
-): { profile: PlayerProfile; claimed: boolean; shards: number } {
+): { profile: ProfileData; claimed: boolean; shards: number } {
   const key = dailyKey(date)
   const day = profile.daily[key] ?? emptyDay()
   if (day.rewardClaimed) return { profile, claimed: false, shards: 0 }
@@ -189,7 +189,7 @@ export function claimDailyReward(
 }
 
 /** Consecutive claimed days ending today, or yesterday before today's claim. */
-export function getStreak(profile: PlayerProfile, date: Date): number {
+export function getStreak(profile: ProfileData, date: Date): number {
   let cursor = new Date(`${dailyKey(date)}T00:00:00.000Z`).getTime()
   if (!profile.daily[dailyKey(new Date(cursor))]?.rewardClaimed) cursor -= DAY_MS
   let streak = 0
@@ -201,7 +201,7 @@ export function getStreak(profile: PlayerProfile, date: Date): number {
 }
 
 /** Quests count all completed play modes. Completion automatically grants shards. */
-export function getDailyQuests(profile: PlayerProfile, date: Date): readonly DailyQuest[] {
+export function getDailyQuests(profile: ProfileData, date: Date): readonly DailyQuest[] {
   const day = profile.daily[dailyKey(date)] ?? emptyDay()
   return QUESTS.map((quest) => {
     const actual =
@@ -212,10 +212,10 @@ export function getDailyQuests(profile: PlayerProfile, date: Date): readonly Dai
 
 /** Record a finished run once, including automatic daily quests and achievements. */
 export function recordRun(
-  profile: PlayerProfile,
+  profile: ProfileData,
   result: RunResult,
 ): {
-  profile: PlayerProfile
+  profile: ProfileData
   recorded: boolean
   xpEarned: number
   shardsEarned: number
@@ -290,7 +290,7 @@ export function recordRun(
 }
 
 /** Cosmetic unlocks do not modify dice, seeds, scoring, or access to play. */
-export function unlockedPalettes(profile: PlayerProfile): readonly PaletteId[] {
+export function unlockedPalettes(profile: ProfileData): readonly PaletteId[] {
   return PALETTES.filter(
     (palette) =>
       palette.id === 'cathedral' ||
@@ -301,16 +301,16 @@ export function unlockedPalettes(profile: PlayerProfile): readonly PaletteId[] {
 }
 
 /** Ignore attempts to equip a locked cosmetic. */
-export function selectPalette(profile: PlayerProfile, id: PaletteId): PlayerProfile {
+export function selectPalette(profile: ProfileData, id: PaletteId): ProfileData {
   return unlockedPalettes(profile).includes(id) ? { ...profile, selectedPalette: id } : profile
 }
 
 /** Spend earned shards on an optional early cosmetic unlock, once per palette. */
 export function purchasePalette(
-  profile: PlayerProfile,
+  profile: ProfileData,
   id: PaletteId,
 ): {
-  profile: PlayerProfile
+  profile: ProfileData
   purchased: boolean
   reason: 'purchased' | 'already-unlocked' | 'insufficient-shards' | 'unknown-palette'
 } {
@@ -383,7 +383,7 @@ function isDailyProgress(value: unknown): value is DailyProgress {
   )
 }
 
-function isProfile(value: unknown): value is PlayerProfile {
+export function isProfile(value: unknown): value is ProfileData {
   if (
     !isObject(value) ||
     value.version !== PROFILE_VERSION ||
@@ -407,7 +407,7 @@ function isProfile(value: unknown): value is PlayerProfile {
     !Object.entries(value.daily).every(([key, day]) => isDateKey(key) && isDailyProgress(day))
   )
     return false
-  const profile = value as unknown as PlayerProfile
+  const profile = value as unknown as ProfileData
   return (
     profile.recordedRunIds.length === profile.totalRuns &&
     new Set(profile.history.map((run) => run.id)).size === profile.history.length &&
@@ -417,7 +417,7 @@ function isProfile(value: unknown): value is PlayerProfile {
 }
 
 /** Missing, corrupt, unsupported, or unavailable storage yields a usable fresh profile. */
-export function loadProfile(storage?: Pick<StorageLike, 'getItem'>): PlayerProfile {
+export function loadProfile(storage?: Pick<StorageLike, 'getItem'>): ProfileData {
   try {
     const raw = (storage ?? globalThis.localStorage).getItem(PROFILE_STORAGE_KEY)
     if (raw === null) return createProfile()
@@ -430,7 +430,7 @@ export function loadProfile(storage?: Pick<StorageLike, 'getItem'>): PlayerProfi
 
 /** Return false for blocked storage/quota errors so the UI can keep session progress. */
 export function saveProfile(
-  profile: PlayerProfile,
+  profile: ProfileData,
   storage?: Pick<StorageLike, 'setItem'>,
 ): boolean {
   try {
