@@ -20,3 +20,12 @@ export type {
   GameFeedback,
   GameControllerOptions,
 } from './GameController'
+export { beamStatechart, classifyStep, applyStep } from './beamStatechart'
+export type {
+  PlayablePath,
+  PlayableSegment,
+  BeamStatechartInput,
+  BeamStatechartContext,
+  BeamStatechartEvent,
+  BeamStepKind,
+} from './beamStatechart'
