@@ -9,6 +9,7 @@ import { calculateScore } from '../engine/scoreCalculator'
 import type { ScoreLine } from '../engine/scoreCalculator'
 import type { CellConstraint, Position } from '../engine/types'
 import { gameMachine } from '../machine/gameMachine'
+import { statePath } from '@controller/gameStatechart'
 import { fastForward } from '../dev/autoPlayer'
 import { sfx } from '../dev/sfx'
 import { replaySession, saveSession } from './runSession'
@@ -280,7 +281,5 @@ export function useGame(session?: RunSession): UseGameResult {
 }
 
 /** Dot path of the machine state ('setup', 'round.draft', 'round.illuminate', 'gameOver'). */
-export function statePath(snapshot: { value: unknown }): string {
-  const value = snapshot.value as string | { round: string }
-  return typeof value === 'string' ? value : `round.${value.round}`
-}
+/** @deprecated Moved to `@controller/gameStatechart`; removed in prompt 59. */
+export { statePath }

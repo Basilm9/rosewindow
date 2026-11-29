@@ -4,4 +4,5 @@
  * Imports `@model`, `@mvc` and XState — no React components (§5).
  * @packageDocumentation
  */
-export {}
+export { gameStatechart, statePath } from './gameStatechart'
+export type { GameStatechartInput, GameStatechartContext, GameStatechartEvent } from './gameStatechart'
