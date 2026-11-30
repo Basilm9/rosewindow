@@ -1,0 +1,64 @@
+
+[1;36m===== Prompt 60 (prompts/60-class-diagram-generator.md) at inc-70-green a103f34 =====[0m
+[1m$ pnpm vitest run tests/architecture/uml.test.ts   # 3 existing + 5 new = 8, 100 %[0m
+
+ RUN  v3.2.7 /home/basilmohad/dev/rosewindow
+
+ ✓ tests/architecture/uml.test.ts (3 tests) 1733ms
+   ✓ derives class members and relationships from types, aliases, and executable references  359ms
+   ✓ updates additions, deletions, and member changes without rewriting identical output  1024ms
+   ✓ keeps classes with identical names in different modules separate  350ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  15:13:15
+   Duration  1.89s (transform 18ms, setup 0ms, collect 16ms, tests 1.73s, environment 0ms, prepare 45ms)
+[32mPASS[0m
+[1m$ pnpm typecheck                                   # regenerates; prints "Import-rule violations: 0"[0m
+
+> rosewindow@0.1.0 typecheck /home/basilmohad/dev/rosewindow
+> tsc --noEmit && pnpm uml && pnpm statecharts
+
+
+> rosewindow@0.1.0 uml /home/basilmohad/dev/rosewindow
+> node scripts/generate-uml.mjs
+
+UML updated: docs/uml-class-diagram.md (36 classes).
+Import-rule violations: 0
+
+> rosewindow@0.1.0 statecharts /home/basilmohad/dev/rosewindow
+> node scripts/generate-statecharts.mjs
+
+Statecharts updated: 2 diagrams (15 states, 36 transitions)
+[32mPASS[0m
+[1m$ node scripts/generate-uml.mjs && git diff --exit-code docs/uml-class-diagram.md   # deterministic: no diff on 2nd run[0m
+UML updated: docs/uml-class-diagram.md (36 classes).
+Import-rule violations: 0
+[32mPASS[0m
+[1m$ pnpm lint && pnpm test && pnpm e2e && pnpm vitest run -t "golden"   # 156[0m
+ ✓ tests/controller/GameController.test.ts (68 tests | 64 skipped) 131ms
+ ↓ tests/model/GameError.test.ts (22 tests | 22 skipped)
+ ✓ tests/model/Game.test.ts (87 tests | 78 skipped) 222ms
+ ↓ tests/mvc/AbstractModel.test.ts (14 tests | 14 skipped)
+ ↓ tests/model/DraftPool.test.ts (21 tests | 21 skipped)
+ ↓ tests/model/GameConfig.test.ts (21 tests | 21 skipped)
+ ✓ tests/model/DiceBag.test.ts (21 tests | 20 skipped) 3ms
+ ↓ tests/model/SeededRandom.test.ts (21 tests | 21 skipped)
+ ↓ tests/model/CellConstraint.test.ts (39 tests | 39 skipped)
+ ↓ tests/model/BeamPath.test.ts (21 tests | 21 skipped)
+ ↓ tests/progression/PlayerProfile.test.ts (17 tests | 17 skipped)
+ ↓ tests/progression/ChallengeCodec.test.ts (14 tests | 14 skipped)
+ ✓ tests/model/Die.test.ts (25 tests | 24 skipped) 4ms
+ ↓ tests/model/GlassWindow.test.ts (26 tests | 26 skipped)
+ ↓ tests/model/BeamSegment.test.ts (25 tests | 25 skipped)
+ ↓ tests/model/WindowCell.test.ts (17 tests | 17 skipped)
+ ↓ tests/mvc/AbstractController.test.ts (4 tests | 4 skipped)
+ ↓ tests/mvc/subscribeModel.test.ts (3 tests | 3 skipped)
+ ↓ tests/model/Refraction.test.ts (4 tests | 4 skipped)
+ ↓ tests/architecture/statecharts.test.ts (5 tests | 5 skipped)
+
+ Test Files  10 passed | 30 skipped (40)
+      Tests  30 passed | 1516 skipped (1546)
+   Start at  15:14:13
+   Duration  821ms (transform 1.04s, setup 0ms, collect 3.40s, tests 570ms, environment 5ms, prepare 1.98s)
+[32mPASS[0m

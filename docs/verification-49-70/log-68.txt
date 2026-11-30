@@ -1,0 +1,29 @@
+
+[1;36m===== Prompt 68 (prompts/68-at07-deadlock.md) at inc-68-green f2cccd1 =====[0m
+[1m$ pnpm typecheck && pnpm lint && pnpm e2e:acceptance -g "AT-07" && pnpm e2e[0m
+  ✓  12 [chromium] › tests/e2e/pause-and-motion.spec.ts:31:1 › a click on the board while paused only closes the menu and places nothing (AT-11) (3.7s)
+  ✓   5 [chromium] › tests/e2e/beam-resume.spec.ts:30:1 › resuming a held die preserves the board and animates the next completed round (9.3s)
+  ✓  14 [chromium] › tests/e2e/pause-and-motion.spec.ts:49:1 › a demand mismatch names the demand (F-02, FR-4.11) (3.1s)
+  ✓  16 [chromium] › tests/e2e/phase7.spec.ts:22:1 › seeded fast-forward renders a deterministic mid-game state (1.2s)
+  ✓  15 [chromium] › tests/e2e/phase7.spec.ts:3:1 › setup screen offers two patterns; choosing one renders the board (1.8s)
+  ✓  18 [chromium] › tests/e2e/phase8.spec.ts:3:1 › select a die, inspect the legal hover ghost, place it legally (1.6s)
+  ✓  19 [chromium] › tests/e2e/phase8.spec.ts:23:1 › illegal placement shakes the cell, alerts, and keeps the die in hand (1.7s)
+  ✓  20 [chromium] › tests/e2e/phase8.spec.ts:40:1 › hover ghost flags illegal cells and outlines offending neighbors (seeded mid-game) (1.8s)
+  ✓  22 [chromium] › tests/e2e/phase8.spec.ts:80:1 › a demand mismatch names the demand it broke: color or number (FR-4.11) (1.2s)
+  ✓  24 [chromium] › tests/e2e/phase9.spec.ts:43:1 › sound toggle persists and toggles (734ms)
+  ✓  26 [chromium] › tests/e2e/round-ribbon.spec.ts:18:1 › the last round shows the Final round ribbon (490ms)
+  ✓  17 [chromium] › tests/e2e/phase7.spec.ts:44:1 › a finished seeded run renders the report with tier (3.9s)
+  ✓  27 [chromium] › tests/e2e/smoke.spec.ts:3:1 › board renders with 16 cells after choosing a pattern (442ms)
+  ✓   8 [chromium] › tests/e2e/beam-resume.spec.ts:60:1 › the final beam remains on the board before the result appears (13.8s)
+  ✓  11 [chromium] › tests/e2e/pause-and-motion.spec.ts:14:1 › pausing mid-beam freezes the board; resuming finishes the beam and opens round 2 (9.4s)
+  ✓  30 [chromium] › tests/e2e/tutorial.spec.ts:37:1 › ?tutorial=1 forces the tutorial and skip dismisses it (1.1s)
+  ✓  31 [chromium] › tests/e2e/tutorial.spec.ts:50:1 › seeded runs never show the tutorial (471ms)
+  ✓  21 [chromium] › tests/e2e/phase8.spec.ts:61:1 › completing two placements advances the round with a fresh pool (5.1s)
+  ✓  28 [chromium] › tests/e2e/tutorial-replay.spec.ts:4:1 › Replay tutorial restarts the tutorial at step 1 and leaves the run unchanged (2.5s)
+  ✓  29 [chromium] › tests/e2e/tutorial.spec.ts:3:1 › first-run tutorial walks through draft, place, and the rules (2.6s)
+  ✓  23 [chromium] › tests/e2e/phase9.spec.ts:3:1 › round-1 beam animates, strikes dice, floats scores, and gates the round (5.4s)
+  ✓  25 [chromium] › tests/e2e/round-ribbon.spec.ts:4:1 › the round ribbon shows in round 1 and again in round 2, then clears (7.6s)
+  ✓   9 [chromium] › tests/e2e/mobile.spec.ts:84:1 › a daily run completes, earns XP once, and shares a replayable challenge (38.9s)
+
+  31 passed (44.8s)
+[32mPASS[0m

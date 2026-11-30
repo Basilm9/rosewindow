@@ -52,28 +52,28 @@ Thresholds: see `00-master-context.md` section 4. Variant = the developer/branch
 | 46 | Model Event Tests | Darren / feat/mvc-game | 0 | 0/0 | 100% (1080/1080) | 156✓ | — | 31 | — | green | inc-46-green |
 | 47 ⚠ | Game (the model facade) | Darren / feat/mvc-game | 0 | 0/0 | 100% (1080/1080) | 156✓ | — | 31 | — | green | inc-47-green |
 | 48 ⚠ | Game Tests, Golden Master and Safety Properties | Darren / feat/mvc-game | 0 | 0/0 | 100% (1568/1568) | 156✓ | — | 31 | — | green | inc-48-green |
-| 49 ⚠ | Game Statechart (XState v5) | | | | | | | | | | |
-| 50 ⚠ | GameController | | | | | | | | | | |
-| 51 | GameController Tests | | | | | | | | | | |
-| 52 | Beam Statechart | | | | | | | | | | |
-| 53 ⚠ | BeamAnimationController | | | | | | | | | | |
-| 54 | BeamAnimationController Tests | | | | | | | | | | |
-| 55 ⚠ | RunRecorder | | | | | | | | | | |
-| 56 | PlayerProfile | | | | | | | | | | |
-| 57 | ChallengeCodec | | | | | | | | | | |
-| 58 ⚠ | View Rewiring (state only through GameController and useModelEvents) | | | | | | | | | | |
-| 59 | Utilities and Legacy Removal | | | | | | | | | | |
-| 60 ⚠ | Class Diagram Generator with Import-Rule Report | | | | | | | | | | |
-| 61 | Statechart Diagram Export | | | | | | | | | | |
-| 62 ⚠ | AT-01 Begin a Run at a Chosen Seed (+ shared acceptance harness) | | | | | | | | | | |
-| 63 | AT-02 Review the Objectives Mid-Run | | | | | | | | | | |
-| 64 | AT-03 Draft, Swap and Return a Die | | | | | | | | | | |
-| 65 | AT-04 One Rejection per Placement Law | | | | | | | | | | |
-| 66 | AT-05 Illuminate the Window | | | | | | | | | | |
-| 67 ⚠ | AT-06 Golden Game (Reproducibility) | | | | | | | | | | |
-| 68 | AT-07 Deadlocked Round | | | | | | | | | | |
-| 69 | AT-08 Complete a Run and Review the Score | | | | | | | | | | |
-| 70 | AT-09 Recast the Draft | | | | | | | | | | |
+| 49 ⚠ | Game Statechart (XState v5) | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | 100% (1568/1568) | 156 ✓ | 23/23 | 31 | — | green | inc-49-green |
+| 50 ⚠ | GameController | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | 100% (1568/1568) | 156 ✓ | 23/23 | 32 | — | green | inc-50-green |
+| 51 | GameController Tests | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | 100% (own file 68/68) | 156 ✓ | 23/23 | — | — | green | inc-51-green |
+| 52 | Beam Statechart | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | 100% (beamMachine 4/4) | 156 ✓ | 23/23 | — | — | green | inc-52-green |
+| 53 ⚠ | BeamAnimationController | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | 100% (1636/1636) | 156 ✓ | 23/23 | 33 | — | green | inc-53-green |
+| 54 | BeamAnimationController Tests | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | 100% (own file 25/25) | 156 ✓ | 23/23 | — | — | green | inc-54-green |
+| 55 ⚠ | RunRecorder | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | 100% (own files 45/45) | 156 ✓ | 23/23 | 34 | — | green | inc-55-green |
+| 56 | PlayerProfile | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | 100% (progression 80/80) | 156 ✓ | 23/23 | 35 | — | green | inc-56-green |
+| 57 | ChallengeCodec | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | 100% (progression 94/94) | 156 ✓ | 23/23 | 36 | — | green | inc-57-green |
+| 58 ⚠ | View Rewiring (state only through GameController and useModelEvents) | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | 100% (1708/1708) | 156 ✓ | 31/31 | — | — | green | inc-58-green |
+| 59 | Utilities and Legacy Removal | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | 100% | 156 ✓ | 31/31 | 36 | — | green | inc-59-green |
+| 60 ⚠ | Class Diagram Generator with Import-Rule Report | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | 100% (uml 3/3) | 156 ✓ | 100% | — | 0 | green | 68403a6 (checked at inc-70-green) |
+| 61 | Statechart Diagram Export | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | 100% (statecharts 5/5) | 156 ✓ | 100% | — | 0 | green | inc-61-green |
+| 62 ⚠ | AT-01 Begin a Run at a Chosen Seed (+ shared acceptance harness) | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | 100% | — | 31/31 + AT-01 Pass | — | — | green | 50245dd (checked at inc-70-green) |
+| 63 | AT-02 Review the Objectives Mid-Run | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | — | — | 31/31 + AT-02 Pass | — | — | green | inc-63-green |
+| 64 | AT-03 Draft, Swap and Return a Die | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | — | — | 31/31 + AT-03 Pass | — | — | green | inc-64-green |
+| 65 | AT-04 One Rejection per Placement Law | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | — | — | 31/31 + AT-04 Pass | — | — | green | inc-65-green |
+| 66 | AT-05 Illuminate the Window | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | — | — | 31/31 + AT-05 Pass | — | — | green | inc-66-green |
+| 67 ⚠ | AT-06 Golden Game (Reproducibility) | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | 100% | 156 ✓ (both browsers) | 31/31 + AT-06 Pass | — | — | green | inc-67-green |
+| 68 | AT-07 Deadlocked Round | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | — | — | 31/31 + AT-07 Pass | — | — | green | inc-68-green |
+| 69 | AT-08 Complete a Run and Review the Score | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | — | — | 31/31 + AT-08 Pass | — | — | green | inc-69-green |
+| 70 | AT-09 Recast the Draft | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | — | — | 31/31 + AT-09 Pass | — | — | green | inc-70-green |
 | 71 | AT-10 Interrupt and Restore | | | | | | | | | | |
 | 72 | AT-11 Suspend a Run | | | | | | | | | | |
 | 73 | AT-12 First-Time Tutorial | | | | | | | | | | |
