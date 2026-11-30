@@ -1,0 +1,36 @@
+{
+  "seed": 3,
+  "patternId": "lancet",
+  "first": {
+    "color": "blue",
+    "value": 2
+  },
+  "interior": {
+    "row": 1,
+    "col": 1
+  },
+  "edge": {
+    "row": 0,
+    "col": 0
+  },
+  "second": {
+    "color": "red",
+    "value": 2
+  },
+  "colourCell": {
+    "row": 0,
+    "col": 3
+  },
+  "valueCell": {
+    "row": 1,
+    "col": 2
+  },
+  "adjacentCell": {
+    "row": 0,
+    "col": 1
+  },
+  "disconnectedCell": {
+    "row": 0,
+    "col": 2
+  }
+}

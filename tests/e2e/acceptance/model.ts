@@ -8,9 +8,13 @@ import type { Candidate } from '../../../src/util/autoPlayer'
 import type { Game } from '../../../src/model/Game'
 import type { CellConstraint } from '../../../src/model/CellConstraint'
 import { ScoreCalculator } from '../../../src/model/ScoreCalculator'
+import { PlacementValidator } from '../../../src/model/PlacementValidator'
+import type { Die } from '../../../src/model/Die'
+import type { DieGrid } from '../../../src/model/GlassWindow'
+import type { PlacementViolation } from '../../../src/model/GameError'
 
 export { bestPair, fastForward, legalPairs }
-export type { Candidate, CellConstraint, Game }
+export type { Candidate, CellConstraint, Die, DieGrid, Game, PlacementViolation }
 
 /** A printed demand as plain data. */
 export type Demand =
@@ -50,4 +54,23 @@ export function objectivePoints(game: Game): Record<string, number> {
     beamTotal: 0,
   })
   return Object.fromEntries(report.lines.map((line) => [line.objectiveId, line.points]))
+}
+
+/** The model's own validator, shared by the node-side searches. */
+const validator = new PlacementValidator()
+
+/** The first placement law `die` breaks at `target` on `grid`, or `null` when it is legal. */
+export function violationAt(
+  game: Game,
+  grid: DieGrid,
+  die: Die,
+  target: { row: number; col: number },
+): PlacementViolation | null {
+  return validator.findViolation({
+    grid,
+    constraints: game.window!.constraints,
+    pool: [die],
+    die,
+    target,
+  })
 }
