@@ -1,0 +1,44 @@
+stateDiagram-v2
+  [*] --> setup
+  state "setup" as setup
+  state "round" as round {
+    [*] --> round_draft
+    state "draft" as round_draft
+    state "place" as round_place
+    state "forfeit" as round_forfeit
+    note right of round_forfeit : entry / forfeitRound
+    state "illuminate" as round_illuminate
+    state "announceNext" as round_announceNext
+    state "H*" as round_hist
+  }
+  state "paused" as paused
+  state "finalScoring" as finalScoring
+  note right of finalScoring : entry / storeReport
+  state "gameOver" as gameOver
+  setup --> round : CHOOSE_PATTERN [patternOffered] / choosePattern
+  setup --> setup : CHOOSE_PATTERN / assign
+  setup --> finalScoring : [isGameOver]
+  setup --> round_place : [isHoldingDie]
+  setup --> round : [gameAlreadyInRound]
+  round --> paused : PAUSE / clearFeedback
+  round_draft --> round_draft : REFRESH_DRAFT [refreshAvailable] / refreshDraft
+  round_draft --> round_place : SELECT_DIE [selectLegal] / selectDie
+  round_draft --> round_draft : SELECT_DIE / assign
+  round_draft --> round_forfeit : [noLegalMoves]
+  round_place --> round_draft : REFRESH_DRAFT [refreshAvailable] / refreshDraft
+  round_place --> round_draft : CANCEL_SELECTION [isHoldingDie] / cancelSelection
+  round_place --> round_place : PLACE_DIE [placementLegal] / performPlacement
+  round_place --> round_place : PLACE_DIE / assign
+  round_place --> round_place : SELECT_DIE [selectLegal] / selectDie
+  round_place --> round_place : SELECT_DIE / assign
+  round_place --> round_draft : DIE_PLACED
+  round_place --> round_illuminate : ROUND_COMPLETED
+  round_place --> round_forfeit : [noLegalMoves]
+  round_forfeit --> round_illuminate
+  round_illuminate --> round_announceNext : BEAM_ANIMATION_DONE / clearFeedback
+  round_illuminate --> round_announceNext : [skipAnimations]
+  round_announceNext --> finalScoring : [isGameOver]
+  round_announceNext --> round_draft
+  paused --> round_hist : RESUME / clearFeedback
+  finalScoring --> gameOver
+  gameOver --> [*]

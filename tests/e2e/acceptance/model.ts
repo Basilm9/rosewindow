@@ -3,13 +3,22 @@
  * `src/util/autoPlayer`) is an edit to these imports and nothing else. Since prompt 47 `Game`
  * and `CellConstraint` come from `src/model`.
  */
-import { bestPair, fastForward } from '../../../src/dev/autoPlayer'
-import type { Candidate } from '../../../src/dev/autoPlayer'
+import { autoPlay, bestPair, fastForward, legalPairs } from '../../../src/util/autoPlayer'
+import type { Candidate } from '../../../src/util/autoPlayer'
+import { Game as GameModel } from '../../../src/model/Game'
 import type { Game } from '../../../src/model/Game'
+import { createGameConfig } from '../../../src/model/GameConfig'
+import { ACHIEVEMENTS, PROFILE_STORAGE_KEY } from '../../../src/progression/profile'
 import type { CellConstraint } from '../../../src/model/CellConstraint'
+import { ScoreCalculator } from '../../../src/model/ScoreCalculator'
+import { PlacementValidator } from '../../../src/model/PlacementValidator'
+import type { Die } from '../../../src/model/Die'
+import type { DieGrid } from '../../../src/model/GlassWindow'
+import { GameError } from '../../../src/model/GameError'
+import type { PlacementViolation } from '../../../src/model/GameError'
 
-export { bestPair, fastForward }
-export type { Candidate, CellConstraint, Game }
+export { GameError, PROFILE_STORAGE_KEY, bestPair, fastForward, legalPairs }
+export type { Candidate, CellConstraint, Die, DieGrid, Game, PlacementViolation }
 
 /** A printed demand as plain data. */
 export type Demand =
@@ -36,4 +45,48 @@ export function replicaFor(seed: number, patternId: string): Game {
 export function announcedEntry(game: Game): { row: number; col: number; direction: string } {
   const { position, direction } = game.currentEntry
   return { row: position.row, col: position.col, direction: direction.name }
+}
+
+/**
+ * Each dealt objective's current points, by objective id, through the same scoring path the goal
+ * sheet uses (`GameController.objectiveLines`: `ScoreCalculator` with a beam total of 0).
+ */
+export function objectivePoints(game: Game): Record<string, number> {
+  const report = new ScoreCalculator(game.config.tiers).calculate({
+    grid: game.window!.dice,
+    objectives: game.objectives,
+    beamTotal: 0,
+  })
+  return Object.fromEntries(report.lines.map((line) => [line.objectiveId, line.points]))
+}
+
+/** The model's own validator, shared by the node-side searches. */
+const validator = new PlacementValidator()
+
+/** The first placement law `die` breaks at `target` on `grid`, or `null` when it is legal. */
+export function violationAt(
+  game: Game,
+  grid: DieGrid,
+  die: Die,
+  target: { row: number; col: number },
+): PlacementViolation | null {
+  return validator.findViolation({
+    grid,
+    constraints: game.window!.constraints,
+    pool: [die],
+    die,
+    target,
+  })
+}
+
+/** A whole run played node-side by the max-flex auto-player (`autoPlay`), from a new game. */
+export function autoPlayed(seed: number, patternId: string): Game {
+  const game = new GameModel(createGameConfig(seed))
+  autoPlay(game, patternId)
+  return game
+}
+
+/** An achievement's title, as the report's "Unlocked:" line shows it. */
+export function achievementTitle(id: string): string {
+  return ACHIEVEMENTS.find((achievement) => achievement.id === id)!.title
 }

@@ -6,10 +6,10 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
 /**
- * Legacy reference-implementation folders (strangler migration). They are not restricted yet,
- * but the model must never reach back into them; they are deleted in prompt 59.
+ * The legacy reference-implementation folders deleted in prompt 59. No file may import a path
+ * that looks like them again.
  */
-const legacy = ['**/engine/*', '**/machine/*', '**/hooks/*', '**/dev/*']
+const legacy = ['**/engine/*', '**/machine/*', '**/dev/*', '../hooks/*', '../../hooks/*', '**/src/hooks/*']
 
 export default tseslint.config(
   { ignores: ['dist', 'playwright-report', 'test-results', 'coverage'] },
@@ -112,6 +112,9 @@ export default tseslint.config(
                 '@progression',
                 '@progression/*',
                 '@mvc/react/*',
+                '@util',
+                '@util/*',
+                ...legacy,
               ],
               message: 'Controller imports model, mvc and XState only (§5).',
             },
@@ -138,8 +141,11 @@ export default tseslint.config(
                 '@controller/*',
                 'xstate',
                 '@xstate/*',
+                '@util',
+                '@util/*',
+                ...legacy,
               ],
-              message: 'Progression imports model only; never view or controller (§5).',
+              message: 'Progression imports model only; never view, controller or util (§5).',
             },
           ],
         },
@@ -147,7 +153,36 @@ export default tseslint.config(
     },
   },
 
-  // View: controller, mvc, util; model and progression TYPES only. Legacy paths tolerated until prompt 58.
+  // Util: model only; never React, views, controllers or progression.
+  {
+    files: ['src/util/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                'react',
+                'react-dom',
+                'xstate',
+                '@xstate/*',
+                '@view/*',
+                '@controller',
+                '@controller/*',
+                '@progression',
+                '@progression/*',
+                ...legacy,
+              ],
+              message: 'Util imports the model only (§5).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // View: controller, mvc, util, view; model and progression TYPES only.
   {
     files: ['src/view/**/*.{ts,tsx}'],
     rules: {
@@ -160,11 +195,15 @@ export default tseslint.config(
               allowTypeImports: true,
               message: 'Views use model types only (§5).',
             },
-            // The relative '../progression/*' imports of the old views are closed in prompt 58.
             {
               group: ['@progression', '@progression/*'],
               allowTypeImports: true,
               message: 'Views use progression types only (§5).',
+            },
+            // Views reach state only through the controllers.
+            {
+              group: [...legacy, '../progression', '../progression/*', '../model', '../model/*'],
+              message: 'Views get state through GameController and useModelEvents (§5).',
             },
           ],
         },
@@ -192,7 +231,16 @@ export default tseslint.config(
 
   // ---- TSDoc presence at every visibility (new packages only) -------------------------------
   {
-    files: ['src/mvc/**/*.{ts,tsx}', 'src/model/**/*.ts', 'src/controller/**/*.ts'],
+    files: [
+      'src/mvc/**/*.{ts,tsx}',
+      'src/model/**/*.ts',
+      'src/controller/**/*.ts',
+      'src/progression/RunRecorder.ts',
+      'src/progression/PlayerProfile.ts',
+      'src/progression/ChallengeCodec.ts',
+      'src/util/**/*.ts',
+      'src/view/hooks/**/*.ts',
+    ],
     plugins: { jsdoc },
     rules: {
       'jsdoc/require-jsdoc': [

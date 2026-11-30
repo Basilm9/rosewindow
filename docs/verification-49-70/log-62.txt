@@ -1,0 +1,29 @@
+
+[1;36m===== Prompt 62 (prompts/62-at01-begin-run.md) at inc-70-green a103f34 =====[0m
+[1m$ pnpm typecheck && pnpm lint && pnpm test && pnpm e2e && pnpm e2e:acceptance -g "AT-01"[0m
+  ✓  26 [chromium] › tests/e2e/round-ribbon.spec.ts:18:1 › the last round shows the Final round ribbon (363ms)
+  ✓  17 [chromium] › tests/e2e/phase7.spec.ts:44:1 › a finished seeded run renders the report with tier (4.1s)
+  ✓  27 [chromium] › tests/e2e/smoke.spec.ts:3:1 › board renders with 16 cells after choosing a pattern (437ms)
+  ✓   7 [chromium] › tests/e2e/beam-resume.spec.ts:60:1 › the final beam remains on the board before the result appears (13.2s)
+  ✓  11 [chromium] › tests/e2e/pause-and-motion.spec.ts:14:1 › pausing mid-beam freezes the board; resuming finishes the beam and opens round 2 (9.2s)
+  ✓  31 [chromium] › tests/e2e/tutorial.spec.ts:50:1 › seeded runs never show the tutorial (476ms)
+  ✓  30 [chromium] › tests/e2e/tutorial.spec.ts:37:1 › ?tutorial=1 forces the tutorial and skip dismisses it (1.2s)
+  ✓  29 [chromium] › tests/e2e/tutorial.spec.ts:3:1 › first-run tutorial walks through draft, place, and the rules (1.8s)
+  ✓  21 [chromium] › tests/e2e/phase8.spec.ts:61:1 › completing two placements advances the round with a fresh pool (5.0s)
+  ✓  28 [chromium] › tests/e2e/tutorial-replay.spec.ts:4:1 › Replay tutorial restarts the tutorial at step 1 and leaves the run unchanged (2.5s)
+  ✓  23 [chromium] › tests/e2e/phase9.spec.ts:3:1 › round-1 beam animates, strikes dice, floats scores, and gates the round (5.4s)
+  ✓  25 [chromium] › tests/e2e/round-ribbon.spec.ts:4:1 › the round ribbon shows in round 1 and again in round 2, then clears (8.8s)
+  ✓   9 [chromium] › tests/e2e/mobile.spec.ts:84:1 › a daily run completes, earns XP once, and shares a replayable challenge (39.0s)
+
+  31 passed (44.4s)
+
+> rosewindow@0.1.0 e2e:acceptance /home/basilmohad/dev/rosewindow
+> playwright test --project=acceptance "-g" "AT-01"
+
+
+Running 1 test using 1 worker
+
+  ✓  1 [acceptance] › tests/e2e/acceptance/at01-begin-run.spec.ts:25:1 › AT-01 begin a run at a chosen seed (4.2s)
+
+  1 passed (6.0s)
+[32mPASS[0m

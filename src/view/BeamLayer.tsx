@@ -1,23 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import { createActor } from 'xstate'
-import type { Actor } from 'xstate'
-import { beamMachine } from '../machine/beamMachine'
-import type { BeamPath, BeamSegment } from '../engine/beamTracer'
-import { sfx } from '../dev/sfx'
+import type { BeamStep } from '@controller/BeamAnimationController'
+import type { LegacyBeamPathData as BeamPath } from '@model'
+import { useBeamController, useGameController } from './gameControllerHooks'
+import { sfx } from '@util/sfx'
 import { MULTIPLIER_HEAT } from './palette'
 
 /**
  * The beam animation (pitch §13): an SVG overlay in the board's coordinate space
- * (viewBox 0 0 100 100), paced step-by-step by the `beamMachine` actor. Each
- * `ADVANCE` extends the glowing polyline one cell, flares struck dice, and
- * floats the points they scored. When the trace terminates the layer settles to
- * a breathing glow with flowing energy and reports done so the machine can
- * leave `illuminate`.
+ * (viewBox 0 0 100 100). It draws only what the `BeamAnimationController`
+ * tells it: each step extends the glowing polyline one cell, flares struck
+ * dice, and floats the points they scored. When the controller reports the
+ * path settled the layer settles to a breathing glow with flowing energy; the
+ * controller, not this view, paces the steps and releases the illuminate gate.
  */
 
-export const STEP_MS = 400
-
-const TAIL_MS = 450
 
 /** Cell center in board units: 3% inset, 2% gaps, 22-unit cells. */
 function cellCenter(position: { row: number; col: number }): { x: number; y: number } {
@@ -34,77 +30,56 @@ interface FloatScore {
   readonly bent: boolean
 }
 
-export function BeamLayer({
-  path,
-  onDone,
-  onStrike,
-}: {
-  path: BeamPath
-  onDone: () => void
-  /** Fires once per consumed segment; the parent lights struck dice and plays SFX. */
-  onStrike?: (segment: BeamSegment, index: number, multiplier: number) => void
-}) {
+/** The score float for a struck step, or `null` for an empty cell. */
+function floatFor(step: BeamStep, id: number): FloatScore | null {
+  if (step.segment.die === null) return null
+  const center = cellCenter(step.segment.position)
+  return {
+    id,
+    x: center.x,
+    y: center.y,
+    points: step.segment.points,
+    multiplier: step.multiplier,
+    bent: step.bent,
+  }
+}
+
+export function BeamLayer({ path }: { path: BeamPath }) {
+  const playback = useBeamController()
+  const multiplierCap = useGameController().game.config.multiplierCap
   const [index, setIndex] = useState(0)
   const [finished, setFinished] = useState(false)
   const [floats, setFloats] = useState<FloatScore[]>([])
   const floatId = useRef(0)
-  const strikes = useRef(0)
 
   useEffect(() => {
-    const actor: Actor<typeof beamMachine> = createActor(beamMachine, {
-      input: { path },
-    }).start()
-
-    let tailTimer: ReturnType<typeof setTimeout> | undefined
-    const timer = setInterval(() => {
-      const snap = actor.getSnapshot()
-      if (snap.status === 'done') {
-        clearInterval(timer)
-        setFinished(true)
-        tailTimer = setTimeout(onDone, TAIL_MS)
-        return
-      }
-      const before = snap.context.index
-      actor.send({ type: 'ADVANCE' })
-      const after = actor.getSnapshot()
-      setIndex(after.context.index)
-      if (after.context.index > before) {
-        const segment = path.segments[before]!
-        if (segment.die !== null) {
-          const scoringMultiplier =
-            segment.die.value > 0 ? Math.round(segment.points / segment.die.value) : 1
-          // Presentation only: the tracer already decided the path; a direction
-          // change on the next segment means this die turned the light.
-          const nextSegment = path.segments[before + 1]
-          const bent = nextSegment !== undefined && nextSegment.direction !== segment.direction
-          floatId.current += 1
-          const center = cellCenter(segment.position)
-          setFloats((f) => [
-            ...f,
-            {
-              id: floatId.current,
-              x: center.x,
-              y: center.y,
-              points: segment.points,
-              multiplier: scoringMultiplier,
-              bent,
-            },
-          ])
-          onStrike?.(segment, before, scoringMultiplier)
-          sfx.strike(scoringMultiplier, strikes.current)
-          if (bent) sfx.bend()
-          strikes.current += 1
-        }
-      }
-    }, STEP_MS)
-
-    return () => {
-      clearInterval(timer)
-      clearTimeout(tailTimer)
-      actor.stop()
+    // Catch up with any steps played before this layer mounted (reduced motion
+    // plays the whole path at once), without replaying their sounds.
+    const state = playback.playbackState
+    const caught: FloatScore[] = []
+    for (const step of state.steps) {
+      floatId.current += 1
+      const float = floatFor(step, floatId.current)
+      if (float !== null) caught.push(float)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path])
+    setIndex(state.steps.length)
+    setFloats(caught)
+    setFinished(state.settled)
+
+    return playback.addPlaybackListener({
+      onStart: () => {},
+      onStep: (step, run) => {
+        setIndex(step.index + 1)
+        floatId.current += 1
+        const float = floatFor(step, floatId.current)
+        if (float === null) return
+        setFloats((f) => [...f, float])
+        sfx.strike(step.multiplier, run.strikes - 1)
+        if (step.bent) sfx.bend()
+      },
+      onSettled: () => setFinished(true),
+    })
+  }, [playback])
 
   const entry = cellCenter(path.segments[0]!.position)
   const consumed = path.segments.slice(0, Math.max(index, 1))
@@ -246,7 +221,7 @@ export function BeamLayer({
                 textAnchor="middle"
                 className="beam-float"
                 fontSize={4.6}
-                fill={MULTIPLIER_HEAT[Math.min(f.multiplier, 5)]}
+                fill={MULTIPLIER_HEAT[Math.min(f.multiplier, multiplierCap)]}
                 stroke="#0a0612"
                 strokeWidth={1.1}
                 strokeLinejoin="round"

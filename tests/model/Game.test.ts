@@ -54,14 +54,15 @@
  *   G3  report toEqual GOLDEN_REPORT
  *   G4  replay: autoPlay(...).map(toData()) equal on two fresh games
  *   G5  every event instanceof ModelEvent and source === game
- *   G6  a ModelListener, a legacy subscribe callback and autoPlay receive the same 41 instances
+ *   G6  two ModelListeners and autoPlay receive the same 41 instances (the legacy subscribe adapter
+ *       was removed in prompt 59)
  *       (===) in the same order; every source === game; the last is gameOver
  *  Ported (tests/engine/game.test.ts): P1–P22, titles suffixed "(ported)"
  *
  * Inc-47 temporary checks covered permanently here:
  *   1 seeds 1–20 setup ................................ S1, S2 (seeds 1, 3, 20 as full literals)
  *   2 rounds: 1 stream ................................. T8
- *   3 listener / subscribe / autoPlay same instances .. G6
+ *   3 listeners / autoPlay same instances .............. G6
  *   4 golden round scores .............................. G1
  *   5 choosePattern('nope') ............................ E2
  *   6 placeDie({row: 9, col: 0}) ....................... E6
@@ -579,11 +580,10 @@ describe('Game — golden master (seed 3, novice-rose, max-flex auto-player)', (
     expect(events.filter((e) => e.source !== game)).toEqual([])
   })
 
-  it('G6 golden stream reaches a ModelListener, a subscribe callback and autoPlay as the same 41 instances', () => {
+  it('G6 golden stream reaches two ModelListeners and autoPlay as the same 41 instances', () => {
     const game = newGame()
     const viaListener = record(game)
-    const viaSubscribe: GameEvent[] = []
-    game.subscribe((event) => { viaSubscribe.push(event) })
+    const viaSubscribe = record(game)
     const viaAutoPlay = autoPlay(game, PATTERN)
     expect(viaListener).toHaveLength(41)
     expect(viaSubscribe).toHaveLength(41)
@@ -733,7 +733,7 @@ describe('Game — selection and placement (ported)', () => {
     const die = game.draftPool.dice[0]!
     game.selectDie(die)
     const events: GameEvent[] = []
-    game.subscribe(events.push.bind(events))
+    game.addModelListener({ modelChanged: (event) => events.push(event) })
     const windowBefore = game.window!.dice
     expect(() => game.placeDie({ row: 1, col: 1 })).toThrowError(PlacementError)
     const rejection = events.find((e) => e.kind === 'placementRejected')
@@ -745,7 +745,7 @@ describe('Game — selection and placement (ported)', () => {
   it('P14 completes a round after two placements: refresh, illuminate, announce the next entry (ported)', () => {
     const game = newGame()
     const events: GameEvent[] = []
-    game.subscribe(events.push.bind(events))
+    game.addModelListener({ modelChanged: (event) => events.push(event) })
     autoPlay(game, PATTERN) // full run; assertions below use its known shape
     expect(game.round).toBe(8)
     expect(events.filter((e) => e.kind === 'beamTraced')).toHaveLength(8)

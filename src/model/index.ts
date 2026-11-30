@@ -44,3 +44,15 @@ export { SeededRandom, mulberry32, normalizeSeed } from './SeededRandom'
 export type { Rng } from './SeededRandom'
 export { GameConfig, createGameConfig, PROVISIONAL_TIERS, DEFAULT_MULTIPLIER_CAP, DEFAULT_GRID_SIZE } from './GameConfig'
 export type { TierThresholds } from './GameConfig'
+export { Game } from './Game'
+export type { GamePhase } from './Game'
+export {
+  DiePlacedEvent,
+  PlacementRejectedEvent,
+  DraftPoolRefreshedEvent,
+  BeamTracedEvent,
+  RoundScoredEvent,
+  RoundForfeitedEvent,
+  GameOverEvent,
+} from './events'
+export type { GameEvent, GameEventData } from './events'

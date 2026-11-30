@@ -1,0 +1,17 @@
+stateDiagram-v2
+  [*] --> traveling
+  state "traveling" as traveling
+  state "refracting" as refracting
+  state "lockedStraight" as lockedStraight
+  state "terminated" as terminated
+  traveling --> terminated : ADVANCE [pathExhausted]
+  traveling --> refracting : ADVANCE [nextBends] / applyBend
+  traveling --> lockedStraight : ADVANCE [nextLocked] / applyLocked
+  traveling --> traveling : ADVANCE / advanceStraight
+  traveling --> terminated : SKIP / completeAll
+  traveling --> terminated : [reducedMotion] / completeAll
+  refracting --> traveling : ADVANCE
+  refracting --> terminated : SKIP / completeAll
+  lockedStraight --> traveling : ADVANCE
+  lockedStraight --> terminated : SKIP / completeAll
+  terminated --> [*]

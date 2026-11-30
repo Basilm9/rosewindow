@@ -3,4 +3,4 @@ export {
   autoPlay,
   bestPair,
   legalPairs,
-} from '../../src/dev/autoPlayer'
+} from '../../src/util/autoPlayer'

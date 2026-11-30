@@ -9,8 +9,8 @@ import type { ScoreReport } from './ScoreReport'
 /**
  * The seven semantic events `Game` publishes (MVC_RoseWindow.md §3). Each is an immutable
  * {@link ModelEvent} subclass whose `kind` literal and payload field names are exactly those of
- * the legacy `GameEvent` union in `src/engine/events.ts`, so consumers that narrow on
- * `event.kind` keep working unchanged when `Game` switches to these classes (prompt 47).
+ * the original plain `GameEvent` union, so consumers that narrow on `event.kind` kept working
+ * unchanged when `Game` switched to these classes (prompt 47).
  *
  * `source` is inherited from {@link ModelEvent} as a non-enumerable property, so it never takes
  * part in `Object.keys`, spreading or `toEqual`. Every constructor copies its array/position

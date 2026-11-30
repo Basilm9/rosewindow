@@ -1,0 +1,92 @@
+
+[1;36m===== Prompt 58 (prompts/58-view-rewiring.md) at inc-58-green cfeb74f =====[0m
+[1m$ pnpm typecheck && pnpm lint && pnpm test[0m
+ ✓ tests/architecture/importRules.test.ts (15 tests) 998ms
+ ✓ tests/model/events.test.ts (60 tests) 15ms
+ ✓ tests/progression/PlayerProfile.test.ts (17 tests) 7ms
+ ✓ tests/progression/ChallengeCodec.test.ts (14 tests) 6ms
+ ✓ tests/progression/profile.test.ts (29 tests) 11ms
+ ✓ tests/progression/challenges.test.ts (18 tests) 36ms
+ ✓ tests/architecture/uml.test.ts (3 tests) 2410ms
+   ✓ derives class members and relationships from types, aliases, and executable references  814ms
+   ✓ updates additions, deletions, and member changes without rewriting identical output  1203ms
+   ✓ keeps classes with identical names in different modules separate  391ms
+ ✓ tests/model/GameSafety.test.ts (401 tests) 3135ms
+   ✓ NFR-6.1 a rejected placement never changes the window > NFR-6.1 aggregate: seeds 1–100 reject with exactly the five reachable laws  600ms
+ ✓ tests/architecture/umlImportRules.test.ts (7 tests) 4185ms
+   ✓ packages, abstract classes and interfaces > U4 groups classes by package and marks an abstract parent  744ms
+   ✓ packages, abstract classes and interfaces > U5 draws an interface, its members and the class that realizes it  451ms
+   ✓ import rules (MVC_RoseWindow.md section 5) > U6 fails on a library and on a package the model may not import  403ms
+   ✓ import rules (MVC_RoseWindow.md section 5) > U7 lets a view import model types but not model values  769ms
+   ✓ import rules (MVC_RoseWindow.md section 5) > U8 flags browser globals and Math.random in the model, not names that look like them  717ms
+   ✓ import rules (MVC_RoseWindow.md section 5) > U9 resolves path aliases and keeps React out of the model  409ms
+   ✓ import rules (MVC_RoseWindow.md section 5) > U10 tolerates legacy folders for the old code only, until they are gone  690ms
+
+ Test Files  55 passed (55)
+      Tests  1708 passed (1708)
+   Start at  15:11:23
+   Duration  4.70s (transform 1.39s, setup 0ms, collect 4.42s, tests 13.56s, environment 8ms, prepare 2.86s)
+[32mPASS[0m
+[1m$ pnpm e2e                                   # 23 existing + 1 + 1 + 3 new = 28, 100 %[0m
+  ✓  13 [chromium] › tests/e2e/pause-and-motion.spec.ts:43:1 › with reduced motion the beam completes and round 2 opens (3.9s)
+  ✓  12 [chromium] › tests/e2e/pause-and-motion.spec.ts:31:1 › a click on the board while paused only closes the menu and places nothing (AT-11) (4.6s)
+  ✓  14 [chromium] › tests/e2e/pause-and-motion.spec.ts:49:1 › a demand mismatch names the demand (F-02, FR-4.11) (3.4s)
+  ✓  15 [chromium] › tests/e2e/phase7.spec.ts:3:1 › setup screen offers two patterns; choosing one renders the board (3.1s)
+  ✓  16 [chromium] › tests/e2e/phase7.spec.ts:22:1 › seeded fast-forward renders a deterministic mid-game state (2.6s)
+  ✓  18 [chromium] › tests/e2e/phase8.spec.ts:3:1 › select a die, inspect the legal hover ghost, place it legally (2.8s)
+  ✓  19 [chromium] › tests/e2e/phase8.spec.ts:23:1 › illegal placement shakes the cell, alerts, and keeps the die in hand (2.7s)
+  ✓   8 [chromium] › tests/e2e/beam-resume.spec.ts:60:1 › the final beam remains on the board before the result appears (14.1s)
+  ✓  20 [chromium] › tests/e2e/phase8.spec.ts:40:1 › hover ghost flags illegal cells and outlines offending neighbors (seeded mid-game) (2.9s)
+  ✓  22 [chromium] › tests/e2e/phase8.spec.ts:80:1 › a demand mismatch names the demand it broke: color or number (FR-4.11) (1.5s)
+  ✓  17 [chromium] › tests/e2e/phase7.spec.ts:44:1 › a finished seeded run renders the report with tier (5.3s)
+  ✓  24 [chromium] › tests/e2e/phase9.spec.ts:43:1 › sound toggle persists and toggles (1.3s)
+  ✓  11 [chromium] › tests/e2e/pause-and-motion.spec.ts:14:1 › pausing mid-beam freezes the board; resuming finishes the beam and opens round 2 (10.2s)
+  ✓  26 [chromium] › tests/e2e/round-ribbon.spec.ts:18:1 › the last round shows the Final round ribbon (1.1s)
+  ✓  27 [chromium] › tests/e2e/smoke.spec.ts:3:1 › board renders with 16 cells after choosing a pattern (1.0s)
+  ✓  31 [chromium] › tests/e2e/tutorial.spec.ts:50:1 › seeded runs never show the tutorial (1.0s)
+  ✓  30 [chromium] › tests/e2e/tutorial.spec.ts:37:1 › ?tutorial=1 forces the tutorial and skip dismisses it (1.7s)
+  ✓  21 [chromium] › tests/e2e/phase8.spec.ts:61:1 › completing two placements advances the round with a fresh pool (5.9s)
+  ✓  29 [chromium] › tests/e2e/tutorial.spec.ts:3:1 › first-run tutorial walks through draft, place, and the rules (2.3s)
+  ✓  28 [chromium] › tests/e2e/tutorial-replay.spec.ts:4:1 › Replay tutorial restarts the tutorial at step 1 and leaves the run unchanged (3.1s)
+  ✓  23 [chromium] › tests/e2e/phase9.spec.ts:3:1 › round-1 beam animates, strikes dice, floats scores, and gates the round (5.9s)
+  ✓  25 [chromium] › tests/e2e/round-ribbon.spec.ts:4:1 › the round ribbon shows in round 1 and again in round 2, then clears (8.1s)
+  ✓   9 [chromium] › tests/e2e/mobile.spec.ts:84:1 › a daily run completes, earns XP once, and shares a replayable challenge (40.5s)
+
+  31 passed (46.4s)
+[32mPASS[0m
+[1m$ pnpm vitest run -t "golden"                # 156[0m
+ ↓ tests/engine/scoreCalculator.test.ts (15 tests | 15 skipped)
+ ↓ tests/model/CellConstraint.test.ts (40 tests | 40 skipped)
+ ↓ tests/mvc/AbstractModel.test.ts (14 tests | 14 skipped)
+ ↓ tests/model/GameConfig.test.ts (21 tests | 21 skipped)
+ ↓ tests/engine/beamTracer.test.ts (13 tests | 13 skipped)
+ ↓ tests/progression/PlayerProfile.test.ts (17 tests | 17 skipped)
+ ✓ tests/model/DiceBag.test.ts (21 tests | 20 skipped) 3ms
+ ↓ tests/mvc/AbstractController.test.ts (4 tests | 4 skipped)
+ ↓ tests/engine/classes.test.ts (7 tests | 7 skipped)
+ ✓ tests/machine/beamMachine.test.ts (4 tests | 3 skipped) 8ms
+ ↓ tests/engine/diceBag.test.ts (6 tests | 6 skipped)
+ ↓ tests/engine/config.test.ts (9 tests | 9 skipped)
+ ↓ tests/progression/ChallengeCodec.test.ts (14 tests | 14 skipped)
+ ✓ tests/model/Die.test.ts (25 tests | 24 skipped) 2ms
+ ↓ tests/engine/objectives.test.ts (6 tests | 6 skipped)
+ ↓ tests/mvc/subscribeModel.test.ts (3 tests | 3 skipped)
+ ↓ tests/model/BeamSegment.test.ts (25 tests | 25 skipped)
+ ↓ tests/engine/glassWindow.test.ts (2 tests | 2 skipped)
+ ↓ tests/engine/draftPool.test.ts (4 tests | 4 skipped)
+ ↓ tests/engine/errors.test.ts (4 tests | 4 skipped)
+
+ Test Files  13 passed | 42 skipped (55)
+      Tests  36 passed | 1672 skipped (1708)
+   Start at  15:12:15
+   Duration  1.05s (transform 1.26s, setup 0ms, collect 4.45s, tests 845ms, environment 7ms, prepare 2.63s)
+[32mPASS[0m
+[1m$ grep -rnE "from '\.\./(engine|machine)/|hooks/useGame|hooks/runSession" src/view | wc -l     # 0[0m
+0
+[32mPASS[0m
+[1m$ grep -rnE "game\.(choosePattern|selectDie|placeDie|cancelSelection|refreshDraft|forfeitRound)\(" src/view | wc -l   # 0[0m
+0
+[32mPASS[0m
+[1m$ grep -rnE "(draftPool|window)[!?]*\.(take|putBack|clear|place|remove)\(" src/view | wc -l   # 0 (no mutator through the read model either)[0m
+0
+[32mPASS[0m

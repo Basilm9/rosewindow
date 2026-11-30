@@ -1,7 +1,8 @@
-import type { Game } from '../engine/game'
-import type { ObjectiveCard } from '../engine/objectives'
-import type { ScoreLine } from '../engine/scoreCalculator'
-import type { DieColor } from '../engine/types'
+import type { GameReadModel } from '@controller/GameController'
+import type { DieColor, PrivateObjective, PublicObjective, ScoreLine } from '@model'
+
+/** A dealt objective card: one of the three publics or the private one. */
+type ObjectiveCard = PublicObjective | PrivateObjective
 
 const JEWEL: Record<DieColor, string> = {
   red: 'var(--ruby)',
@@ -87,7 +88,7 @@ export function GoalGlyph({ card, size = 22 }: { card: ObjectiveCard; size?: num
   )
 }
 
-function cards(game: Game): ObjectiveCard[] {
+function cards(game: GameReadModel): ObjectiveCard[] {
   const { publics, privateObjective } = game.objectives
   return [...publics, privateObjective]
 }
@@ -102,7 +103,7 @@ export function Objectives({
   lines,
   onOpen,
 }: {
-  game: Game
+  game: GameReadModel
   lines: readonly ScoreLine[]
   onOpen: () => void
 }) {
@@ -138,7 +139,7 @@ export function Objectives({
 }
 
 /** Sheet body: every dealt goal in plain words with what it is worth right now. */
-export function GoalDetails({ game, lines }: { game: Game; lines: readonly ScoreLine[] }) {
+export function GoalDetails({ game, lines }: { game: GameReadModel; lines: readonly ScoreLine[] }) {
   return (
     <ul className="goal-list">
       {cards(game).map((card) => (

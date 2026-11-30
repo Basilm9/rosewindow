@@ -4,4 +4,6 @@
  * Never evaluates or changes game rules.
  * @packageDocumentation
  */
-export {}
+export { sfx } from './sfx'
+export { legalPairs, bestPair, autoPlace, autoPlay, fastForward } from './autoPlayer'
+export type { Candidate } from './autoPlayer'

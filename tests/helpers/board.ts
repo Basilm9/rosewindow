@@ -1,4 +1,4 @@
-import type { Die } from '../../src/engine/types'
+import type { Die } from '../../src/model/Die'
 
 const COLOR_BY_LETTER: Readonly<Record<string, string>> = {
   R: 'red',

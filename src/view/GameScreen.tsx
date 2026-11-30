@@ -1,12 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { statePath, useGame } from '../hooks/useGame'
-import type { RunSession } from '../hooks/runSession'
-import { useTutorial } from '../hooks/useTutorial'
-import type { Game } from '../engine/game'
-import type { CellConstraint } from '../engine/types'
-import { ColorConstraint, ValueConstraint } from '../engine/types'
-import type { recordRun } from '../progression/profile'
-import { sfx } from '../dev/sfx'
+import { useTutorial } from '@view/hooks/useTutorial'
+import type { GameFeedback, GameReadModel } from '@controller/GameController'
+import type { BeamRun } from '@controller/BeamAnimationController'
+import type {
+  CellConstraint,
+  ColorConstraint,
+  GameEvent,
+  LegacyBeamPathData,
+  OpenConstraint,
+  Position,
+  ValueConstraint,
+} from '@model'
+import type { LevelProgress, RecordOutcome, RunSession } from '@progression'
+import { useModelEvents } from '@mvc/react/useModelEvents'
+import { sfx } from '@util/sfx'
+import { useBeamController, useGameController, useGameSnapshot } from './gameControllerHooks'
+import { useControllerView } from './useControllerView'
 import { GlassBoard } from './GlassBoard'
 import { DraftPool } from './DraftPool'
 import { GoalDetails, Objectives } from './Objectives'
@@ -33,11 +42,11 @@ const FRIENDLY_ERRORS: Record<string, string> = {
  * color or value, so each placement law reads differently (FR-4.11).
  */
 function rejectionMessage(rejection: { kind: string; expected?: CellConstraint }): string {
-  const demand = rejection.expected
-  if (rejection.kind === 'constraintMismatch' && demand instanceof ColorConstraint) {
+  const demand = rejection.expected as ColorConstraint | ValueConstraint | OpenConstraint | undefined
+  if (rejection.kind === 'constraintMismatch' && demand?.kind === 'color') {
     return `Wrong color. This pane only takes ${demand.color} glass.`
   }
-  if (rejection.kind === 'constraintMismatch' && demand instanceof ValueConstraint) {
+  if (rejection.kind === 'constraintMismatch' && demand?.kind === 'value') {
     return `Wrong number. This pane only takes a ${demand.value}.`
   }
   return FRIENDLY_ERRORS[rejection.kind] ?? 'That pane won’t take this die. Try a glowing one.'
@@ -45,11 +54,20 @@ function rejectionMessage(rejection: { kind: string; expected?: CellConstraint }
 
 type Overlay = 'pause' | 'rules' | 'goals' | null
 
+/** Key of a cell, `"row,col"`. */
+function cellKey(position: Position): string {
+  return `${position.row},${position.col}`
+}
+
+/** The empty running tally of a beam. */
+const NO_RUN: BeamRun = { points: 0, multiplier: 1, strikes: 0 }
+
 export function GameScreen({
   session,
   level,
+  levels,
+  achievementTitles,
   best,
-  xp,
   rewards,
   onComplete,
   onRestart,
@@ -59,40 +77,141 @@ export function GameScreen({
 }: {
   session: RunSession
   level: number
+  /** Level progress before and after this run's XP, for the results screen. */
+  levels: { readonly before: LevelProgress; readonly after: LevelProgress }
+  /** Titles of the achievements this run unlocked. */
+  achievementTitles: readonly string[]
   best: number
-  xp: number
-  rewards: ReturnType<typeof recordRun> | null
-  onComplete: (game: Game, session: RunSession) => void
+  rewards: RecordOutcome | null
+  onComplete: (game: GameReadModel, session: RunSession) => void
   onRestart: () => void
   onNew: () => void
   onDaily: () => void
-  onShare: (game: Game) => void
+  onShare: (game: GameReadModel) => void
 }) {
-  const {
-    game,
-    snapshot,
-    send,
-    legalPreview,
-    rejection,
-    lastPlaced,
-    lastLit,
-    shakeKey,
-    forfeitNotice,
-    beam,
-    litCells,
-    animating,
-    onBeamDone,
-    onBeamStrike,
-    beamRun,
-    roundBurst,
-    objectiveLines,
-  } = useGame(session)
-  const path = statePath(snapshot)
+  const controller = useGameController()
+  const beamController = useBeamController()
+  const snapshot = useGameSnapshot()
+  const game = controller.game
+  // While paused the board behind the menu must not change: the paths come from viewPath.
+  const path = controller.viewPath
+  const animating = path === 'round.illuminate'
   const tutorial = useTutorial(game, path, session.tutorial)
   const done = snapshot.status === 'done'
   const [overlay, setOverlay] = useState<Overlay>(null)
   const [heldIndex, setHeldIndex] = useState<number | null>(null)
   const closeOverlay = useCallback(() => setOverlay(null), [])
+
+  // The pause menu and the rules sheet suspend the run (FR-17.1); closing resumes it.
+  useEffect(() => {
+    if (overlay === 'pause' || overlay === 'rules') controller.pause()
+    else controller.resume()
+  }, [overlay, controller])
+
+  // Presentation state, driven by model events, controller feedback and beam playback.
+  const [, setEventCount] = useState(0)
+  const [rejection, setRejection] = useState<{
+    position: Position
+    kind: string
+    expected?: CellConstraint
+    key: number
+  } | null>(null)
+  const [lastPlaced, setLastPlaced] = useState<{ position: Position; key: number } | null>(null)
+  const [lastLit, setLastLit] = useState<{ position: Position; key: number } | null>(null)
+  const [beam, setBeam] = useState<{ path: LegacyBeamPathData; key: number } | null>(null)
+  const [litCells, setLitCells] = useState<ReadonlySet<string>>(new Set())
+  const [beamRun, setBeamRun] = useState<BeamRun>(NO_RUN)
+  const [shakeKey, setShakeKey] = useState(0)
+  const [forfeitNotice, setForfeitNotice] = useState<number | null>(null)
+  // Round-result burst over the board, set in the same update that leaves the beam gate.
+  const [burst, setBurst] = useState<{ round: number; delta: number; key: number } | null>(null)
+  const pendingRound = useRef<{ round: number; delta: number } | null>(null)
+  const flashKey = useRef(0)
+  const beamKey = useRef(0)
+
+  // Model events: the old engine subscription, now through useModelEvents.
+  useModelEvents(controller.getModel(), (event: GameEvent) => {
+    setEventCount((c) => c + 1)
+    switch (event.kind) {
+      case 'diePlaced':
+        flashKey.current += 1
+        setLastPlaced({ position: event.position, key: flashKey.current })
+        setRejection(null)
+        sfx.place()
+        break
+      case 'roundForfeited':
+        setForfeitNotice(event.round)
+        break
+      case 'roundScored':
+        pendingRound.current = { round: event.round, delta: event.delta }
+        break
+    }
+  })
+
+  // Controller feedback: only a refused placement (it has a position) shows a toast.
+  useControllerView(controller, (feedback: GameFeedback) => {
+    if (feedback.position === undefined) return
+    flashKey.current += 1
+    const violation = feedback.violation
+    setRejection({
+      position: feedback.position,
+      kind: feedback.kind,
+      ...(violation?.kind === 'constraintMismatch' ? { expected: violation.expected } : {}),
+      key: flashKey.current,
+    })
+    sfx.reject()
+  })
+
+  // Beam playback: the board's beam, the running tally and the lit glass.
+  useEffect(
+    () =>
+      beamController.addPlaybackListener({
+        onStart: (path) => {
+          beamKey.current += 1
+          setBeam({ path: path.toData(), key: beamKey.current })
+          setBeamRun(NO_RUN)
+        },
+        onStep: (step, run) => {
+          if (step.segment.die === null) return
+          setBeamRun(run)
+          setLitCells((prev) => {
+            const next = new Set(prev)
+            next.add(cellKey(step.segment.position))
+            return next
+          })
+          flashKey.current += 1
+          setLastLit({ position: step.segment.position, key: flashKey.current })
+        },
+        onSettled: () => {},
+      }),
+    [beamController],
+  )
+
+  // Leaving the beam gate: celebrate the round the beam just scored.
+  useEffect(() => {
+    let previous = controller.viewPath
+    return controller.subscribe(() => {
+      const now = controller.viewPath
+      if (previous === 'round.illuminate' && now !== 'round.illuminate') {
+        const scored = pendingRound.current
+        if (scored !== null) {
+          pendingRound.current = null
+          flashKey.current += 1
+          setBurst({ ...scored, key: flashKey.current })
+          sfx.roundScored(scored.delta)
+          if (scored.delta >= 25) setShakeKey((k) => k + 1)
+        }
+      }
+      previous = now
+    })
+  }, [controller])
+
+  // Forfeit notices display for a few seconds, then fade from attention.
+  useEffect(() => {
+    if (forfeitNotice === null) return
+    const t = setTimeout(() => setForfeitNotice(null), 3500)
+    return () => clearTimeout(t)
+  }, [forfeitNotice])
 
   const completed = useRef(false)
   useEffect(() => {
@@ -111,28 +230,30 @@ export function GameScreen({
     return () => clearTimeout(timer)
   }, [shakeKey])
 
-  // Round-result burst over the board.
-  const [burst, setBurst] = useState<typeof roundBurst>(null)
+  // The burst shows for 1.5 s.
   useEffect(() => {
-    if (roundBurst === null) return
-    setBurst(roundBurst)
+    if (burst === null) return
     const timer = setTimeout(() => setBurst(null), 1500)
     return () => clearTimeout(timer)
-  }, [roundBurst])
+  }, [burst])
 
-  // "Round N" ribbon whenever a fresh round opens for play.
+  // "Round N" ribbon whenever a fresh round opens for play. It waits for the round-score burst
+  // to clear (round 1: at once) and then shows for its full 1.5 s, every round (F-05, FR-5.1).
   const round = animating ? game.roundScores.length : game.round
   const playing = path === 'round.draft' || path === 'round.place'
   const [banner, setBanner] = useState<number | null>(null)
   const bannerFor = useRef(0)
   useEffect(() => {
-    if (!playing || done || bannerFor.current === game.round) return
+    if (!playing || done || burst !== null || bannerFor.current === game.round) return
     bannerFor.current = game.round
     setBanner(game.round)
     sfx.roundStart()
+  }, [playing, done, burst, game.round])
+  useEffect(() => {
+    if (banner === null) return
     const timer = setTimeout(() => setBanner(null), 1500)
     return () => clearTimeout(timer)
-  }, [playing, done, game.round])
+  }, [banner])
 
   // Rejection toast, visible for a moment after each refused placement.
   const [errorShown, setErrorShown] = useState<{ kind: string; message: string; key: number } | null>(null)
@@ -146,15 +267,18 @@ export function GameScreen({
     if (lastPlaced !== null) setErrorShown(null)
   }, [lastPlaced])
 
-  // Let the final round's burst land before the results slide over it.
+  // The results slide in as soon as the run ends, over the final round's burst (the behaviour the
+  // game has always shown: the burst used to arrive one render after the end, so its 1.3 s wait
+  // never applied).
   const [showResults, setShowResults] = useState(false)
-  const burstAtEnd = useRef(false)
-  burstAtEnd.current = burst !== null
   useEffect(() => {
     if (!done) return
-    const timer = setTimeout(() => setShowResults(true), burstAtEnd.current ? 1300 : 0)
+    const timer = setTimeout(() => setShowResults(true), 0)
     return () => clearTimeout(timer)
   }, [done])
+
+  const legalPreview = controller.legalPreview()
+  const objectiveLines = controller.objectiveLines()
 
   const hand = game.hand
   const heldSlot = hand === null ? null : heldIndex
@@ -163,7 +287,12 @@ export function GameScreen({
     : game.totalScore
 
   const coach = tutorial.active && !done && (
-    <TutorialOverlay step={tutorial.step} onNext={tutorial.next} onSkip={tutorial.skip} />
+    <TutorialOverlay
+      step={tutorial.step}
+      showNext={tutorial.showNext}
+      onNext={tutorial.next}
+      onSkip={tutorial.skip}
+    />
   )
 
   const sheets = (
@@ -181,7 +310,12 @@ export function GameScreen({
       )}
       {overlay === 'rules' && (
         <Sheet title="How to play" onClose={closeOverlay} testId="rules-sheet">
-          <RulesContent />
+          <RulesContent
+            onReplayTutorial={() => {
+              closeOverlay()
+              tutorial.restart()
+            }}
+          />
         </Sheet>
       )}
       {overlay === 'goals' && (
@@ -216,7 +350,7 @@ export function GameScreen({
           targetScore={session.targetScore}
           level={level}
           best={best}
-          onChoose={(id) => send({ type: 'CHOOSE_PATTERN', id })}
+          onChoose={(id) => controller.choosePattern(id)}
         />
         {coach && <div className="coach-dock coach-dock--bottom">{coach}</div>}
         {sheets}
@@ -257,10 +391,8 @@ export function GameScreen({
           litCells={litCells}
           animating={animating}
           onCellClick={(position) => {
-            if (game.hand) send({ type: 'PLACE_DIE', position })
+            if (game.hand) controller.placeDie(position)
           }}
-          onBeamDone={onBeamDone}
-          onBeamStrike={onBeamStrike}
         />
         {burst !== null && (
           <>
@@ -301,20 +433,20 @@ export function GameScreen({
             game={game}
             statePath={path}
             heldIndex={heldSlot}
-            canRefresh={snapshot.can({ type: 'REFRESH_DRAFT' })}
-            canCancel={snapshot.can({ type: 'CANCEL_SELECTION' })}
+            canRefresh={controller.can({ type: 'REFRESH_DRAFT' })}
+            canCancel={controller.can({ type: 'CANCEL_SELECTION' })}
             onPick={(die, slot) => {
               sfx.pickup()
               setHeldIndex(slot)
-              send({ type: 'SELECT_DIE', die })
+              controller.selectDie(die)
             }}
             onCancel={() => {
               sfx.putBack()
-              send({ type: 'CANCEL_SELECTION' })
+              controller.cancelSelection()
             }}
             onRefresh={() => {
               sfx.shuffle()
-              send({ type: 'REFRESH_DRAFT' })
+              controller.recast()
             }}
           />
         </footer>
@@ -340,7 +472,8 @@ export function GameScreen({
       {showResults && (
         <GameOverScreen
           game={game}
-          xp={xp}
+          levels={levels}
+          achievementTitles={achievementTitles}
           onRestart={onRestart}
           onNew={onNew}
           onDaily={onDaily}

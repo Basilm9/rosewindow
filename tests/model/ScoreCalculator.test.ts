@@ -33,18 +33,34 @@
  *  P1 a stub Objective { kind:'public', id:'stub', name:'Stub', description:'', score: () => 7 }
  *     placed in the publics tuple contributes a line with 7 points (calculator uses the interface):
  *     lines [stub 7, rowColor 5, quorum 0, patron-red 1], beam 100 -> total 113, gold
- * Engine shim:
- *  S1 calculateScore with JSON-plain objectives (no score method) gives a report equal to the
- *     model calculator's on the C1 input, and to the C1 literal report        [inc-43 T6]
+ * Plain data (the engine shim this replaced was removed in prompt 59):
+ *  S1 JSON-plain objectives (no score method), turned into model objectives with `from`, give
+ *     the C1 literal report                                                    [inc-43 T6]
  *  S2 PublicObjective.from / PrivateObjective.from return the same instance for each seed-3
- *     dealt objective; calculateScore on those instances equals the model's report [inc-43 T7]
+ *     dealt objective; the calculator on those instances gives the literal lines [inc-43 T7]
  * Error kinds: none (ScoreCalculator raises no exception).
  */
 import { describe, expect, it } from 'vitest'
-import { Game } from '../../src/engine/game'
-import type { PrivateObjective as LegacyPrivateObjective } from '../../src/engine/objectives'
-import type { PublicObjective as LegacyPublicObjective } from '../../src/engine/objectives'
-import { calculateScore } from '../../src/engine/scoreCalculator'
+import { Game } from '@model'
+import type { DieColor, PublicObjectiveStrategy } from '@model'
+
+/** A JSON-plain public objective (no score method), as stored data or the reference suite has it. */
+interface PlainPublic {
+  readonly kind: 'public'
+  readonly id: string
+  readonly name: string
+  readonly description: string
+  readonly strategy: PublicObjectiveStrategy
+}
+
+/** A JSON-plain private objective. */
+interface PlainPrivate {
+  readonly kind: 'private'
+  readonly id: string
+  readonly name: string
+  readonly description: string
+  readonly color: DieColor
+}
 import { createGameConfig, PROVISIONAL_TIERS } from '../../src/model/GameConfig'
 import type { TierThresholds } from '../../src/model/GameConfig'
 import type { DieGrid } from '../../src/model/GlassWindow'
@@ -121,13 +137,13 @@ const C1_REPORT = {
 /** S1: a JSON-plain legacy public objective (no score method), as the reference suite builds it. */
 const plainPublic = (
   id: string,
-  strategy: LegacyPublicObjective['strategy'],
-): LegacyPublicObjective => ({ kind: 'public', id, name: id, description: '', strategy })
+  strategy: PublicObjectiveStrategy,
+): PlainPublic => ({ kind: 'public', id, name: id, description: '', strategy })
 
 /** S1: the reference case's objectives as JSON-plain legacy literals. */
 const plainC1Objectives = (): {
-  publics: [LegacyPublicObjective, LegacyPublicObjective, LegacyPublicObjective]
-  privateObjective: LegacyPrivateObjective
+  publics: [PlainPublic, PlainPublic, PlainPublic]
+  privateObjective: PlainPrivate
 } => ({
   publics: [
     plainPublic('odd', { kind: 'valueParity', parity: 'odd', pointsPerDie: 2 }),
@@ -386,18 +402,20 @@ describe('ScoreCalculator — polymorphism (Objective interface)', () => {
   })
 })
 
-describe('ScoreCalculator — engine shim calculateScore', () => {
-  it('S1 JSON-plain objectives give a report equal to the model calculator', () => {
-    const shimReport = calculateScore({
+describe('ScoreCalculator — plain objective data', () => {
+  it('S1 JSON-plain objectives, turned into model objectives with from, give the C1 report', () => {
+    const plain = plainC1Objectives()
+    const [a, b, c] = plain.publics
+    const report = new ScoreCalculator(PROVISIONAL_TIERS).calculate({
       grid: parseGrid(C1_ROWS),
-      objectives: plainC1Objectives(),
+      objectives: {
+        publics: [PublicObjective.from(a), PublicObjective.from(b), PublicObjective.from(c)],
+        privateObjective: PrivateObjective.from(plain.privateObjective),
+      },
       beamTotal: 100,
-      tiers: PROVISIONAL_TIERS,
     })
-    const modelReport = new ScoreCalculator(PROVISIONAL_TIERS).calculate(c1Input())
-    expect(shimReport).toEqual(modelReport)
-    expect(shimReport).toEqual(C1_REPORT)
-    expect(shimReport).toBeInstanceOf(ScoreReport)
+    expect(report).toEqual(C1_REPORT)
+    expect(report).toBeInstanceOf(ScoreReport)
   })
 
   it('S2 from(instance) returns the same instance for each seed-3 dealt objective', () => {
@@ -408,26 +426,18 @@ describe('ScoreCalculator — engine shim calculateScore', () => {
     expect(PrivateObjective.from(privateObjective)).toBe(privateObjective)
   })
 
-  it('S2 calculateScore on the model instances equals the model calculator report', () => {
-    const objectives = seed3Objectives()
-    const shimReport = calculateScore({
+  it('S2 the calculator on the seed-3 dealt instances gives the literal lines', () => {
+    const report = new ScoreCalculator(PROVISIONAL_TIERS).calculate({
       grid: parseGrid(C1_ROWS),
-      objectives,
-      beamTotal: 100,
-      tiers: PROVISIONAL_TIERS,
-    })
-    const modelReport = new ScoreCalculator(PROVISIONAL_TIERS).calculate({
-      grid: parseGrid(C1_ROWS),
-      objectives,
+      objectives: seed3Objectives(),
       beamTotal: 100,
     })
-    expect(shimReport).toEqual(modelReport)
-    expect(shimReport.lines.map((l) => [l.objectiveId, l.points])).toEqual([
+    expect(report.lines.map((l) => [l.objectiveId, l.points])).toEqual([
       ['column-color-variety', 0],
       ['row-value-variety', 4],
       ['even-values', 2],
       ['patron-blue', 2],
     ])
-    expect(shimReport.total).toBe(108)
+    expect(report.total).toBe(108)
   })
 })

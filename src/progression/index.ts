@@ -1,2 +1,8 @@
 export * from './profile'
 export * from './challenges'
+export { RunRecorder } from './RunRecorder'
+export type { RecordedAction, ReplayableRun, RunSession, RunStorage, TypedEvent } from './RunRecorder'
+export { PlayerProfile } from './PlayerProfile'
+export type { RecordOutcome, LevelProgress, DailyClaim, PalettePurchase } from './PlayerProfile'
+export { ChallengeCodec } from './ChallengeCodec'
+export type { ChallengeInput, DailyWindow, OfferedPatterns } from './ChallengeCodec'

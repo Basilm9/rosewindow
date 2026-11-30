@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import type { Game } from '../engine/game'
+import type { GameReadModel } from '@controller/GameController'
+import type { LevelProgress, RecordOutcome, RunMode } from '@progression'
 import { DieFace } from './Die'
 import { Icon } from './Icon'
 import { Shards } from './Fx'
-import { useCountUp } from '../hooks/useCountUp'
-import { sfx } from '../dev/sfx'
-import { ACHIEVEMENTS, getLevel } from '../progression/profile'
-import type { recordRun, RunMode } from '../progression/profile'
+import { useCountUp } from '@view/hooks/useCountUp'
+import { sfx } from '@util/sfx'
 
 const STEP_MS = 330
 
@@ -21,20 +20,23 @@ export function GameOverScreen({
   onDaily,
   onShare,
   rewards,
-  xp,
+  levels,
+  achievementTitles = [],
   targetScore,
   mode = 'free',
   preview = false,
 }: {
-  game: Game
+  game: GameReadModel
   onRestart: () => void
   /** Start a fresh free-play window (daily and challenge runs retry by default). */
   onNew: () => void
   onDaily?: () => void
   onShare?: () => void
-  rewards?: ReturnType<typeof recordRun> | null
-  /** Profile XP after this run was recorded. */
-  xp: number
+  rewards?: RecordOutcome | null
+  /** Level progress before and after this run's XP (from the player's profile). */
+  levels: { readonly before: LevelProgress; readonly after: LevelProgress }
+  /** Titles of the achievements this run unlocked. */
+  achievementTitles?: readonly string[]
   targetScore?: number
   mode?: RunMode
   preview?: boolean
@@ -72,8 +74,7 @@ export function GameOverScreen({
           ? { name: 'silver', at: tiers.silver }
           : { name: 'bronze', at: tiers.bronze }
   const celebrate = report.tier === 'gold' || report.tier === 'silver' || rewards?.isPersonalBest
-  const before = getLevel(xp - (rewards?.xpEarned ?? 0))
-  const after = getLevel(xp)
+  const { before, after } = levels
   const levelUp = rewards?.recorded === true && after.level > before.level
   const revealed = beat >= endAt
 
@@ -163,9 +164,7 @@ export function GameOverScreen({
               {rewards.newAchievements.length > 0 && (
                 <p className="xp__keepsake">
                   Unlocked:{' '}
-                  {rewards.newAchievements
-                    .map((id) => ACHIEVEMENTS.find((a) => a.id === id)?.title)
-                    .join(' · ')}
+                  {achievementTitles.join(' · ')}
                 </p>
               )}
             </div>

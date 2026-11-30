@@ -1,0 +1,67 @@
+
+[1;36m===== Prompt 52 (prompts/52-beam-statechart.md) at inc-52-green 4dcd12e =====[0m
+[1m$ pnpm vitest run tests/machine/beamMachine.test.ts      # 4/4, file unchanged[0m
+
+ RUN  v3.2.7 /home/basilmohad/dev/rosewindow
+
+ ✓ tests/machine/beamMachine.test.ts (4 tests) 5ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  15:05:41
+   Duration  266ms (transform 80ms, setup 0ms, collect 105ms, tests 5ms, environment 0ms, prepare 42ms)
+[32mPASS[0m
+[1m$ pnpm typecheck && pnpm lint && pnpm test && pnpm e2e    # e2e 23/23 (BeamLayer unchanged)[0m
+  ✓   8 [chromium] › tests/e2e/mobile.spec.ts:65:1 › tapping goal chips opens the goal details with live points (4.3s)
+  ✓   5 [chromium] › tests/e2e/mobile.spec.ts:25:1 › boots straight into a game: no landing page, no navigation, no scrolling (5.0s)
+  ✓   4 [chromium] › tests/e2e/mobile.spec.ts:71:1 › a placed die survives closing and reopening the game (5.1s)
+  ✓   2 [chromium] › tests/e2e/mobile.spec.ts:48:1 › the pause menu explains the rules and resumes play (5.3s)
+  ✓   9 [chromium] › tests/e2e/mobile.spec.ts:150:1 › a malformed challenge link explains itself and deals a fresh window (1.3s)
+  ✓  10 [chromium] › tests/e2e/phase7.spec.ts:3:1 › setup screen offers two patterns; choosing one renders the board (2.4s)
+  ✓  11 [chromium] › tests/e2e/phase7.spec.ts:22:1 › seeded fast-forward renders a deterministic mid-game state (2.4s)
+  ✓   1 [chromium] › tests/e2e/beam-resume.spec.ts:4:1 › a deadlocked initial round recovers its beam and leaves the animation gate (8.0s)
+  ✓  13 [chromium] › tests/e2e/phase8.spec.ts:3:1 › select a die, inspect the legal hover ghost, place it legally (2.6s)
+  ✓   3 [chromium] › tests/e2e/beam-resume.spec.ts:30:1 › resuming a held die preserves the board and animates the next completed round (8.6s)
+  ✓  14 [chromium] › tests/e2e/phase8.spec.ts:23:1 › illegal placement shakes the cell, alerts, and keeps the die in hand (1.7s)
+  ✓  17 [chromium] › tests/e2e/phase8.spec.ts:80:1 › a demand mismatch names the demand it broke: color or number (FR-4.11) (1.2s)
+  ✓  15 [chromium] › tests/e2e/phase8.spec.ts:40:1 › hover ghost flags illegal cells and outlines offending neighbors (seeded mid-game) (2.1s)
+  ✓  19 [chromium] › tests/e2e/phase9.spec.ts:43:1 › sound toggle persists and toggles (888ms)
+  ✓  20 [chromium] › tests/e2e/smoke.spec.ts:3:1 › board renders with 16 cells after choosing a pattern (579ms)
+  ✓  12 [chromium] › tests/e2e/phase7.spec.ts:44:1 › a finished seeded run renders the report with tier (5.2s)
+  ✓  23 [chromium] › tests/e2e/tutorial.spec.ts:50:1 › seeded runs never show the tutorial (541ms)
+  ✓  22 [chromium] › tests/e2e/tutorial.spec.ts:37:1 › ?tutorial=1 forces the tutorial and skip dismisses it (1.2s)
+  ✓  21 [chromium] › tests/e2e/tutorial.spec.ts:3:1 › first-run tutorial walks through draft, place, and the rules (1.9s)
+  ✓  16 [chromium] › tests/e2e/phase8.spec.ts:61:1 › completing two placements advances the round with a fresh pool (5.3s)
+  ✓   7 [chromium] › tests/e2e/beam-resume.spec.ts:60:1 › the final beam remains on the board before the result appears (13.5s)
+  ✓  18 [chromium] › tests/e2e/phase9.spec.ts:3:1 › round-1 beam animates, strikes dice, floats scores, and gates the round (5.8s)
+  ✓   6 [chromium] › tests/e2e/mobile.spec.ts:84:1 › a daily run completes, earns XP once, and shares a replayable challenge (41.0s)
+
+  23 passed (42.9s)
+[32mPASS[0m
+[1m$ pnpm vitest run -t "golden"                             # 156[0m
+ ↓ tests/model/EntryPoint.test.ts (45 tests | 45 skipped)
+ ↓ tests/progression/profile.test.ts (29 tests | 29 skipped)
+ ↓ tests/model/WindowPattern.test.ts (24 tests | 24 skipped)
+ ↓ tests/engine/objectives.test.ts (6 tests | 6 skipped)
+ ↓ tests/model/SeededRandom.test.ts (21 tests | 21 skipped)
+ ↓ tests/engine/scoreCalculator.test.ts (15 tests | 15 skipped)
+ ↓ tests/model/BeamSegment.test.ts (25 tests | 25 skipped)
+ ↓ tests/model/BeamPath.test.ts (21 tests | 21 skipped)
+ ↓ tests/engine/classes.test.ts (7 tests | 7 skipped)
+ ↓ tests/model/GameConfig.test.ts (21 tests | 21 skipped)
+ ✓ tests/model/Die.test.ts (25 tests | 24 skipped) 2ms
+ ↓ tests/model/WindowCell.test.ts (17 tests | 17 skipped)
+ ↓ tests/mvc/AbstractController.test.ts (4 tests | 4 skipped)
+ ✓ tests/model/DiceBag.test.ts (21 tests | 20 skipped) 4ms
+ ↓ tests/mvc/subscribeModel.test.ts (3 tests | 3 skipped)
+ ↓ tests/engine/draftPool.test.ts (4 tests | 4 skipped)
+ ✓ tests/machine/beamMachine.test.ts (4 tests | 3 skipped) 8ms
+ ↓ tests/engine/config.test.ts (9 tests | 9 skipped)
+ ↓ tests/engine/errors.test.ts (4 tests | 4 skipped)
+ ↓ tests/engine/glassWindow.test.ts (2 tests | 2 skipped)
+
+ Test Files  11 passed | 40 skipped (51)
+      Tests  34 passed | 1602 skipped (1636)
+   Start at  15:06:35
+   Duration  1.07s (transform 1.37s, setup 0ms, collect 4.61s, tests 821ms, environment 7ms, prepare 2.55s)
+[32mPASS[0m

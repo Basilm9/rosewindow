@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { sfx } from '../dev/sfx'
+import { sfx } from '@util/sfx'
 import { Icon } from './Icon'
 import { DieFace } from './Die'
 
@@ -106,7 +106,7 @@ export function PauseMenu({
 const d = (color: 'red' | 'yellow' | 'blue' | 'green' | 'purple', value: number) => ({ color, value })
 
 /** How to play, as four short illustrated cards. */
-export function RulesContent() {
+export function RulesContent({ onReplayTutorial }: { onReplayTutorial?: () => void } = {}) {
   return (
     <div className="rules">
       <section className="rule">
@@ -154,6 +154,11 @@ export function RulesContent() {
           your dice per game. If no die fits anywhere, the round is skipped but the beam still scores.
         </p>
       </section>
+      {onReplayTutorial && (
+        <button type="button" className="btn btn--wide" data-testid="tutorial-restart" onClick={onReplayTutorial}>
+          Replay tutorial
+        </button>
+      )}
     </div>
   )
 }
