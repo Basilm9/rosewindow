@@ -95,6 +95,16 @@ test.describe('acceptance harness', () => {
     expect(nextFaultId('')).toBe('F-06')
   })
 
+  // eslint-disable-next-line no-empty-pattern -- Playwright requires the fixtures argument
+  test('H9 logResult records a recurring known fault under its own ID', ({}, info) => {
+    const root = join(info.outputDir, 'results')
+    logResult({ at: 'AT-00', result: 'Fail', fault: 'F-04', urls: ['/'] }, root)
+    logResult({ at: 'AT-00', result: 'Fail', urls: ['/'] }, root)
+    const text = readFileSync(join(root, 'results.md'), 'utf8')
+    expect(text).toContain('| Fail | F-04 |')
+    expect(text).toContain('| Fail | F-06 |')
+  })
+
   test('H8 a screenshot waits for entrance animations, unless told not to', async ({
     browser,
   }, info) => {

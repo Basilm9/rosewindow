@@ -209,6 +209,8 @@ export interface ResultRow {
   readonly at: string
   /** Default `Pass`. A result starting with `Fail` gets the next fault ID. */
   readonly result?: string
+  /** A known fault that recurred (e.g. `F-04`), used instead of the next fault ID on a Fail. */
+  readonly fault?: string
   readonly urls: readonly string[]
   readonly shots?: ShotLog
   readonly notes?: string
@@ -252,7 +254,7 @@ export function logResult(row: ResultRow, root = outputRoot()): void {
     new Date().toLocaleDateString('en-CA'),
     row.at,
     result,
-    result.startsWith('Fail') ? nextFaultId(readFileSync(file, 'utf8')) : '',
+    result.startsWith('Fail') ? (row.fault ?? nextFaultId(readFileSync(file, 'utf8'))) : '',
     row.urls.map((url) => `\`${url}\``).join('<br>'),
     row.shots?.describe() ?? '',
     row.notes ?? '',

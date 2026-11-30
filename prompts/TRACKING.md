@@ -76,7 +76,7 @@ Thresholds: see `00-master-context.md` section 4. Variant = the developer/branch
 | 70 | AT-09 Recast the Draft | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | — | — | 31/31 + AT-09 Pass | — | — | green | inc-70-green |
 | 71 | AT-10 Interrupt and Restore | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | — | green | inc-71-green |
 | 72 | AT-11 Suspend a Run | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | — | green | inc-72-green |
-| 73 | AT-12 First-Time Tutorial | | | | | | | | | | |
+| 73 | AT-12 First-Time Tutorial | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | 0 | green | inc-73-green |
 | 74 | AT-13 Audio Control | | | | | | | | | | |
 | 75 | AT-14 Daily Challenge | | | | | | | | | | |
 | 76 | AT-15 Challenge Another Player | | | | | | | | | | |
@@ -130,3 +130,4 @@ Thresholds: see `00-master-context.md` section 4. Variant = the developer/branch
 - NFR-1.8 (Step 4, Darren): tests/model/Reliability.test.ts — seeds 1–1000, full games with the max-flex auto-player: 1000/1000 completed, 0 failures (thrown, not-gameOver, beam repeats/bad endings, drift, missing drift readings); longest beam 13 of 64; 8000 rounds, 1370 forfeited; ~13 s. Rule of three: failure rate < 0.3 % at 95 % confidence. Mutation (forfeitRound skips roundScored) caught by the missing-drift-reading check; hash restored.
 - 71: AT-10 restore (dry run): restored in 86 ms (NFR-3.6/NFR-1.7, limit 1000 ms), state identical field by field (16 panes, round pips, total, round, placements left, recast count, draft, held), no dialog/tutorial/pattern choice, finished run not restored; harness now numbers new faults after F-05 (H6 updated); cosmetic: the spent beam trail from the previous round isn't redrawn after restore (decoration, not state) — Pass with note.
 - 72: AT-11 suspend (dry run), NFR-6.5: held die, counters, board and draft identical after an outside tap while paused (menu closes, nothing placed) and after Resume; pause sheet covers the tray (mockup 07), resumed board matches 03; covered() check is weak (scrim covers everything) — snapshot equality is the real evidence.
+- 73: AT-12 tutorial (dry run): fresh browser reaches 1/6–6/6 (steps 1–3 advance by the player's action, 4–6 by Got it / Start building); skip survives reload; seeded run shows no tutorial; Replay tutorial (F-04) restarts at 1/6 without resetting the run. Harness: optional fault field to log a known fault by its ID (H9). Notes: step-4 card overlaps the board's decorative rim by a few px (no pane covered, Pass); replayed 1/6 card still says "Pick a window to begin" mid-run (Got it shown; noted, not a fault).
