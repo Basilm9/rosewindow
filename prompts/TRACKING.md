@@ -80,7 +80,7 @@ Thresholds: see `00-master-context.md` section 4. Variant = the developer/branch
 | 74 | AT-13 Audio Control | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | — | green | inc-74-green |
 | 75 | AT-14 Daily Challenge | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | — | green | inc-75-green |
 | 76 | AT-15 Challenge Another Player | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | — | green | inc-76-green |
-| 77 | AT-16 Play a Round at Phone Width | | | | | | | | | | |
+| 77 | AT-16 Play a Round at Phone Width | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | 0 | green | inc-77-green |
 | 78 | AT-17 Accessibility | | | | | | | | | | |
 
 ## Notes
@@ -135,3 +135,4 @@ Thresholds: see `00-master-context.md` section 4. Variant = the developer/branch
 By-ear check by Darren on 11/30: Pass — distinct sounds for select, place and beam; mute silences all; mute persists after reload.
 - 75: AT-14 daily (dry run): clocks fixed at 2026-11-19 12:00 UTC; two browsers in Pago Pago and Kiritimati (different local dates) get the same daily window (seed 654788453, Novice Rose) = model's dailyChallenge → follows the UTC date (FR-15.3); next UTC day gives a different window (seed 671418977, Tracery); daily entered only from the pause menu; finished run recorded as mode 'daily' in the profile, unfinished free run not recorded; model.ts exports dailyChallenge via ChallengeCodec.
 - 76: AT-15 challenge (dry run): share copies "I lit 186… ?challenge=RW1.3.novice-rose.56.voc27z" (query = challenge only, decodes to seed 3 / novice-rose / 186); a separate clean browser gets one locked card, Window #3, "Beat 186", same draft as a seed-3 replica, no profile carried over; a tampered link is refused by ChallengeCodec, shows the incomplete-link toast, resets the URL and starts no run. Notes: the copied-toast covers the report thumbnail's top row for 3.2 s (transient, Pass); first dry run hit an unexplained mid-run page reload (rerun passed) — suspected dev-server reload; run the official acceptance set against the production build.
+- 77: AT-16 phone width (dry run): 360×640 touch (every gesture confirmed as pointer type touch) and 1920×1080 mouse — no scrolling, no overlap/covering of the required elements, no control under 24×24 px, checked after every step; detector proven with a planted 10×10 button, 2000 px div and covering overlay (temporary, reverted). NFR-3.7: tap → visible change ≤ 36 ms at 360 touch, ≤ 23 ms at 1920 (emulated Chromium, not physical hardware; 100 ms limit). Haptics recorded (NFR-5.13). Goal-chip names hidden at ≤ 700 px tall by design (names on the goal sheet).
