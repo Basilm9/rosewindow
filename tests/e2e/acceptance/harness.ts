@@ -214,8 +214,11 @@ export interface ResultRow {
   readonly notes?: string
 }
 
-/** F-01 to F-04 were found in the dry run of the reference build (ctxt/acceptance_tests.md). */
-const LAST_KNOWN_FAULT = 4
+/**
+ * F-01 to F-05 are taken (ctxt/acceptance_tests.md): F-01 to F-04 from the dry run of the
+ * reference build, F-05 the round ribbon fixed in prompt 58. New faults start at F-06.
+ */
+const LAST_KNOWN_FAULT = 5
 
 /** The next unused fault ID, given the text of results.md. */
 export function nextFaultId(results: string): string {
