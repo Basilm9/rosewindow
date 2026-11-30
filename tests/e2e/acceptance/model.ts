@@ -14,9 +14,10 @@ import { ScoreCalculator } from '../../../src/model/ScoreCalculator'
 import { PlacementValidator } from '../../../src/model/PlacementValidator'
 import type { Die } from '../../../src/model/Die'
 import type { DieGrid } from '../../../src/model/GlassWindow'
+import { GameError } from '../../../src/model/GameError'
 import type { PlacementViolation } from '../../../src/model/GameError'
 
-export { PROFILE_STORAGE_KEY, bestPair, fastForward, legalPairs }
+export { GameError, PROFILE_STORAGE_KEY, bestPair, fastForward, legalPairs }
 export type { Candidate, CellConstraint, Die, DieGrid, Game, PlacementViolation }
 
 /** A printed demand as plain data. */
