@@ -8,6 +8,7 @@ import type { Candidate } from '../../../src/util/autoPlayer'
 import { Game as GameModel } from '../../../src/model/Game'
 import type { Game } from '../../../src/model/Game'
 import { createGameConfig } from '../../../src/model/GameConfig'
+import { ACHIEVEMENTS, PROFILE_STORAGE_KEY } from '../../../src/progression/profile'
 import type { CellConstraint } from '../../../src/model/CellConstraint'
 import { ScoreCalculator } from '../../../src/model/ScoreCalculator'
 import { PlacementValidator } from '../../../src/model/PlacementValidator'
@@ -15,7 +16,7 @@ import type { Die } from '../../../src/model/Die'
 import type { DieGrid } from '../../../src/model/GlassWindow'
 import type { PlacementViolation } from '../../../src/model/GameError'
 
-export { bestPair, fastForward, legalPairs }
+export { PROFILE_STORAGE_KEY, bestPair, fastForward, legalPairs }
 export type { Candidate, CellConstraint, Die, DieGrid, Game, PlacementViolation }
 
 /** A printed demand as plain data. */
@@ -82,4 +83,9 @@ export function autoPlayed(seed: number, patternId: string): Game {
   const game = new GameModel(createGameConfig(seed))
   autoPlay(game, patternId)
   return game
+}
+
+/** An achievement's title, as the report's "Unlocked:" line shows it. */
+export function achievementTitle(id: string): string {
+  return ACHIEVEMENTS.find((achievement) => achievement.id === id)!.title
 }
