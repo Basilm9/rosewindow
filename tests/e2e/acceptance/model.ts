@@ -3,9 +3,11 @@
  * `src/util/autoPlayer`) is an edit to these imports and nothing else. Since prompt 47 `Game`
  * and `CellConstraint` come from `src/model`.
  */
-import { bestPair, fastForward, legalPairs } from '../../../src/util/autoPlayer'
+import { autoPlay, bestPair, fastForward, legalPairs } from '../../../src/util/autoPlayer'
 import type { Candidate } from '../../../src/util/autoPlayer'
+import { Game as GameModel } from '../../../src/model/Game'
 import type { Game } from '../../../src/model/Game'
+import { createGameConfig } from '../../../src/model/GameConfig'
 import type { CellConstraint } from '../../../src/model/CellConstraint'
 import { ScoreCalculator } from '../../../src/model/ScoreCalculator'
 import { PlacementValidator } from '../../../src/model/PlacementValidator'
@@ -73,4 +75,11 @@ export function violationAt(
     die,
     target,
   })
+}
+
+/** A whole run played node-side by the max-flex auto-player (`autoPlay`), from a new game. */
+export function autoPlayed(seed: number, patternId: string): Game {
+  const game = new GameModel(createGameConfig(seed))
+  autoPlay(game, patternId)
+  return game
 }
