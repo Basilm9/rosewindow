@@ -1405,7 +1405,7 @@ Source inventory:
 - [BeamRun](../src/controller/BeamAnimationController.ts#L56) — `src/controller/BeamAnimationController.ts`
 - [BeamStep](../src/controller/BeamAnimationController.ts#L42) — `src/controller/BeamAnimationController.ts`
 - [Scheduler](../src/controller/BeamAnimationController.ts#L10) — `src/controller/BeamAnimationController.ts`
-- [GameController](../src/controller/GameController.ts#L96) — `src/controller/GameController.ts`
+- [GameController](../src/controller/GameController.ts#L97) — `src/controller/GameController.ts`
 - [GameControllerOptions](../src/controller/GameController.ts#L61) — `src/controller/GameController.ts`
 - [GameFeedback](../src/controller/GameController.ts#L55) — `src/controller/GameController.ts`
 - [BeamStatechartContext](../src/controller/beamStatechart.ts#L43) — `src/controller/beamStatechart.ts`
