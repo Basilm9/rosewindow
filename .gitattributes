@@ -1,1 +1,3 @@
 docs/uml-class-diagram.md text eol=lf
+docs/statecharts.md text eol=lf
+docs/statecharts/*.mmd text eol=lf
