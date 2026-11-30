@@ -3,12 +3,13 @@
  * `src/util/autoPlayer`) is an edit to these imports and nothing else. Since prompt 47 `Game`
  * and `CellConstraint` come from `src/model`.
  */
-import { bestPair, fastForward } from '../../../src/util/autoPlayer'
+import { bestPair, fastForward, legalPairs } from '../../../src/util/autoPlayer'
 import type { Candidate } from '../../../src/util/autoPlayer'
 import type { Game } from '../../../src/model/Game'
 import type { CellConstraint } from '../../../src/model/CellConstraint'
+import { ScoreCalculator } from '../../../src/model/ScoreCalculator'
 
-export { bestPair, fastForward }
+export { bestPair, fastForward, legalPairs }
 export type { Candidate, CellConstraint, Game }
 
 /** A printed demand as plain data. */
@@ -36,4 +37,17 @@ export function replicaFor(seed: number, patternId: string): Game {
 export function announcedEntry(game: Game): { row: number; col: number; direction: string } {
   const { position, direction } = game.currentEntry
   return { row: position.row, col: position.col, direction: direction.name }
+}
+
+/**
+ * Each dealt objective's current points, by objective id, through the same scoring path the goal
+ * sheet uses (`GameController.objectiveLines`: `ScoreCalculator` with a beam total of 0).
+ */
+export function objectivePoints(game: Game): Record<string, number> {
+  const report = new ScoreCalculator(game.config.tiers).calculate({
+    grid: game.window!.dice,
+    objectives: game.objectives,
+    beamTotal: 0,
+  })
+  return Object.fromEntries(report.lines.map((line) => [line.objectiveId, line.points]))
 }
