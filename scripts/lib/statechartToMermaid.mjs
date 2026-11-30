@@ -118,3 +118,38 @@ export function statechartStats(machine) {
   walk(machine.root)
   return { states, transitions }
 }
+
+/**
+ * Every transition of a machine as its diagram line (`source --> target : EVENT [guard] / action`),
+ * in definition order: the identity the transition-coverage tests use. Final-state markers are
+ * not transitions and are left out.
+ * @param {import('xstate').AnyStateMachine} machine
+ * @returns {string[]}
+ */
+export function transitionKeys(machine) {
+  const keys = []
+  const walk = (node) => {
+    for (const child of Object.values(node.states ?? {})) {
+      const id = idOf(child)
+      for (const [event, list] of child.transitions ?? new Map()) {
+        if (event.startsWith('xstate.')) continue
+        for (const transition of list) keys.push(transitionLine(id, event, transition))
+      }
+      for (const transition of child.always ?? []) keys.push(transitionLine(id, null, transition))
+      walk(child)
+    }
+  }
+  walk(machine.root)
+  return keys
+}
+
+/**
+ * The diagram line of one transition definition as XState reports it while running (an
+ * inspection `@xstate.microstep` event's `_transitions`): the same text as {@link transitionKeys}.
+ * @param {any} transition
+ * @returns {string}
+ */
+export function transitionKeyOf(transition) {
+  const event = transition.eventType === '' ? null : transition.eventType
+  return transitionLine(idOf(transition.source), event, transition)
+}
