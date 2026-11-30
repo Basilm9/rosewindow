@@ -77,7 +77,7 @@ Thresholds: see `00-master-context.md` section 4. Variant = the developer/branch
 | 71 | AT-10 Interrupt and Restore | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | — | green | inc-71-green |
 | 72 | AT-11 Suspend a Run | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | — | green | inc-72-green |
 | 73 | AT-12 First-Time Tutorial | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | 0 | green | inc-73-green |
-| 74 | AT-13 Audio Control | | | | | | | | | | |
+| 74 | AT-13 Audio Control | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | 0 | green | inc-74-green |
 | 75 | AT-14 Daily Challenge | | | | | | | | | | |
 | 76 | AT-15 Challenge Another Player | | | | | | | | | | |
 | 77 | AT-16 Play a Round at Phone Width | | | | | | | | | | |
@@ -131,3 +131,4 @@ Thresholds: see `00-master-context.md` section 4. Variant = the developer/branch
 - 71: AT-10 restore (dry run): restored in 86 ms (NFR-3.6/NFR-1.7, limit 1000 ms), state identical field by field (16 panes, round pips, total, round, placements left, recast count, draft, held), no dialog/tutorial/pattern choice, finished run not restored; harness now numbers new faults after F-05 (H6 updated); cosmetic: the spent beam trail from the previous round isn't redrawn after restore (decoration, not state) — Pass with note.
 - 72: AT-11 suspend (dry run), NFR-6.5: held die, counters, board and draft identical after an outside tap while paused (menu closes, nothing placed) and after Resume; pause sheet covers the tray (mockup 07), resumed board matches 03; covered() check is weak (scrim covers everything) — snapshot equality is the real evidence.
 - 73: AT-12 tutorial (dry run): fresh browser reaches 1/6–6/6 (steps 1–3 advance by the player's action, 4–6 by Got it / Start building); skip survives reload; seeded run shows no tutorial; Replay tutorial (F-04) restarts at 1/6 without resetting the run. Harness: optional fault field to log a known fault by its ID (H9). Notes: step-4 card overlaps the board's decorative rim by a few px (no pane covered, Pass); replayed 1/6 card still says "Pick a window to begin" mid-run (Got it shown; noted, not a fault).
+- 74: AT-13 audio (dry run): AudioContext wrapped before page load to log every tone; no sound or audio context before interaction; select / place / beam-strike use distinct frequencies; mute plays nothing; mute persists across reload (no audio context created). Tap→sound-start 1–8 ms (supporting NFR-3.7 evidence only; tap→screen update still to measure). By-ear check by Darren on 11/30: [result].
