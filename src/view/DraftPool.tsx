@@ -1,5 +1,5 @@
-import type { Game } from '../engine/game'
-import type { Die } from '../engine/types'
+import type { GameReadModel } from '@controller/GameController'
+import type { Die } from '@model'
 import { DieFace } from './Die'
 import { dieLabel } from './palette'
 import { Icon } from './Icon'
@@ -19,7 +19,7 @@ export function DraftPool({
   onCancel,
   onRefresh,
 }: {
-  game: Game
+  game: GameReadModel
   statePath: string
   heldIndex: number | null
   canRefresh: boolean

@@ -1,13 +1,19 @@
 import { useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent } from 'react'
-import type { Game } from '../engine/game'
-import type { PlacementViolation } from '../engine/errors'
-import type { CellConstraint, Die, Direction, Position } from '../engine/types'
-import { ColorConstraint, ValueConstraint } from '../engine/types'
+import type { GameReadModel } from '@controller/GameController'
+import type {
+  CellConstraint,
+  ColorConstraint,
+  OpenConstraint,
+  ValueConstraint,
+  DieData as Die,
+  DirectionName as Direction,
+  LegacyBeamPathData as BeamPath,
+  PlacementViolation,
+  Position,
+} from '@model'
 import { DieFace } from './Die'
 import { BeamLayer } from './BeamLayer'
-import type { BeamPlaybackSource } from './BeamLayer'
-import type { BeamPath } from '../engine/beamTracer'
 import './gameplay.css'
 
 const HELD_VAR = {
@@ -18,37 +24,42 @@ const HELD_VAR = {
   purple: 'amethyst',
 } as const
 
+/** A printed demand, narrowed by its `kind`. */
+type Demand = ColorConstraint | ValueConstraint | OpenConstraint
+
 function cellKeyOf(position: Position): string {
   return `${position.row},${position.col}`
 }
 
 
-function describeConstraint(constraint: CellConstraint): string {
-  if (constraint instanceof ColorConstraint) return `requires ${constraint.color} glass`
-  if (constraint instanceof ValueConstraint) return `requires value ${constraint.value}`
+function describeConstraint(printed: CellConstraint): string {
+  const constraint = printed as Demand
+  if (constraint.kind === 'color') return `requires ${constraint.color} glass`
+  if (constraint.kind === 'value') return `requires value ${constraint.value}`
   return 'any color or value'
 }
 
 function ConstraintMark({
-  constraint,
+  constraint: printed,
   occupied,
 }: {
   constraint: CellConstraint
   occupied: boolean
 }) {
+  const constraint = printed as Demand
   if (constraint.kind === 'open') return null
   return (
     <span
       title={describeConstraint(constraint)}
       aria-hidden
-      className={`glass-constraint ${occupied ? 'glass-constraint--occupied' : ''} ${constraint instanceof ColorConstraint ? `glass-${constraint.color}` : 'glass-constraint--value'}`}
+      className={`glass-constraint ${occupied ? 'glass-constraint--occupied' : ''} ${constraint.kind === 'color' ? `glass-${constraint.color}` : 'glass-constraint--value'}`}
     >
-      {constraint instanceof ColorConstraint ? (
+      {constraint.kind === 'color' ? (
         <>
           <span className="glass-constraint__gem" />
           <span className="glass-constraint__label">{constraint.color}</span>
         </>
-      ) : constraint instanceof ValueConstraint ? (
+      ) : constraint.kind === 'value' ? (
         constraint.value
       ) : null}
     </span>
@@ -56,8 +67,8 @@ function ConstraintMark({
 }
 
 export interface GlassBoardProps {
-  game: Game
-  legalPreview: Map<string, PlacementViolation | null>
+  game: GameReadModel
+  legalPreview: ReadonlyMap<string, PlacementViolation | null>
   rejection: { position: Position; kind: string; key: number } | null
   lastPlaced: { position: Position; key: number } | null
   beam: { path: BeamPath; key: number } | null
@@ -65,8 +76,6 @@ export interface GlassBoardProps {
   lastLit: { position: Position; key: number } | null
   animating: boolean
   onCellClick: (position: Position) => void
-  /** Plays the beam; the layer draws its steps. */
-  beamPlayback: BeamPlaybackSource
 }
 
 function Cell({
@@ -121,8 +130,8 @@ function Cell({
       aria-colindex={col + 1}
       aria-label={
         die !== null
-          ? `row ${row}, column ${col}, ${die.color} ${die.value} die`
-          : `row ${row}, column ${col}, empty, ${describeConstraint(constraint)}${hand !== null ? `, ${legal ? 'legal placement' : 'unavailable placement'}` : ''}`
+          ? `row ${row + 1}, column ${col + 1}, ${die.color} ${die.value} die`
+          : `row ${row + 1}, column ${col + 1}, empty, ${describeConstraint(constraint)}${hand !== null ? `, ${legal ? 'legal placement' : 'unavailable placement'}` : ''}`
       }
       data-testid={`cell-r${row}c${col}`}
       data-row={row}
@@ -212,7 +221,6 @@ export function GlassBoard({
   lastLit,
   animating,
   onCellClick,
-  beamPlayback,
 }: GlassBoardProps) {
   const boardRef = useRef<HTMLDivElement>(null)
   const [hovered, setHovered] = useState<Position | null>(null)
@@ -284,10 +292,13 @@ export function GlassBoard({
         onKeyDown={onBoardKeyDown}
       >
         {beam !== null && (
-          <BeamLayer key={beam.key} path={beam.path} playback={beamPlayback} />
+          <div aria-hidden="true" className="glass-board__beam">
+            <BeamLayer key={beam.key} path={beam.path} />
+          </div>
         )}
-        {window.constraints.map((rowConstraints, row) =>
-          rowConstraints.map((constraint, col) => {
+        {window.constraints.map((rowConstraints, row) => (
+          <div key={row} role="row" aria-rowindex={row + 1} className="glass-board__row">
+          {rowConstraints.map((constraint, col) => {
             const position: Position = { row, col }
             return (
               <Cell
@@ -323,8 +334,9 @@ export function GlassBoard({
                 tabIndex={activeCell.row === row && activeCell.col === col ? 0 : -1}
               />
             )
-          }),
-        )}
+          })}
+          </div>
+        ))}
       </div>
     </div>
   )

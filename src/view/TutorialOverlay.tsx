@@ -3,10 +3,13 @@ import { TUTORIAL_STEPS } from '../hooks/useTutorial'
 /** Coach bubble: never covers the board or tray, so every step stays playable. */
 export function TutorialOverlay({
   step,
+  showNext,
   onNext,
   onSkip,
 }: {
   step: number
+  /** Whether the step advances with its button. */
+  showNext: boolean
   onNext: () => void
   onSkip: () => void
 }) {
@@ -24,7 +27,7 @@ export function TutorialOverlay({
         </button>
       </div>
       <p>{current.body}</p>
-      {current.requires === undefined && (
+      {showNext && (
         <button type="button" data-testid="tutorial-next" onClick={onNext} className="btn btn--violet coach__next">
           {last ? (current.cta ?? 'Finish') : 'Got it'}
         </button>

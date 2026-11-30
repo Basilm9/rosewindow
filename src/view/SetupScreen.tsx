@@ -1,14 +1,17 @@
-import type { Game } from '../engine/game'
-import type { CellConstraint } from '../engine/types'
-import { ColorConstraint, ValueConstraint } from '../engine/types'
+import type { GameReadModel } from '@controller/GameController'
+import type { CellConstraint, ColorConstraint, OpenConstraint, ValueConstraint } from '@model'
+
+/** A printed demand, narrowed by its `kind`. */
+type Demand = ColorConstraint | ValueConstraint | OpenConstraint
 import { sfx } from '../dev/sfx'
 import { Icon } from './Icon'
 
-function MiniCell({ constraint }: { constraint: CellConstraint }) {
-  if (constraint instanceof ColorConstraint) {
+function MiniCell({ constraint: printed }: { constraint: CellConstraint }) {
+  const constraint = printed as Demand
+  if (constraint.kind === 'color') {
     return <span className={`mini-cell glass-${constraint.color}`} title={`needs ${constraint.color}`} />
   }
-  if (constraint instanceof ValueConstraint) {
+  if (constraint.kind === 'value') {
     return (
       <span className="mini-cell mini-cell--value" title={`needs a ${constraint.value}`}>
         {constraint.value}
@@ -33,7 +36,7 @@ function SetupScreen({
   best,
   targetScore,
 }: {
-  game: Game
+  game: GameReadModel
   onChoose: (id: string) => void
   patternId?: string
   mode?: 'free' | 'daily' | 'challenge'

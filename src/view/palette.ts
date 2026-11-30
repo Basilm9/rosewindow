@@ -1,4 +1,4 @@
-import type { Die, DieColor, Refraction } from '../engine/types'
+import type { DieColor, DieData as Die, Refraction } from '@model'
 
 /** Stained-glass palette per color: translucent fill, lead-tinted ring, light text. */
 export const DIE_STYLES: Record<DieColor, { fill: string; ring: string; text: string }> = {

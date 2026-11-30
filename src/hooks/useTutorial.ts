@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Game } from '../engine/game'
+import type { GameReadModel } from '@controller/GameController'
+
+/** What the tutorial reads from the game. */
+type TutorialGame = Pick<GameReadModel, 'hand' | 'window'>
+
+/** A condition a step can wait for. */
+type StepCondition = NonNullable<TutorialStep['requires']>
 
 export interface TutorialStep {
   readonly title: string
@@ -50,6 +56,26 @@ export interface Tutorial {
   step: number
   next: () => void
   skip: () => void
+  /** Restarts the tutorial at step 1 on the current screen; the run is untouched (FR-9.4). */
+  restart: () => void
+  /** Whether the current step advances with its button (no condition to wait for, or it held at restart). */
+  showNext: boolean
+}
+
+/**
+ * Whether a step's condition holds now.
+ *
+ * @param requires - The condition.
+ * @param path - The statechart path.
+ * @param game - The game.
+ * @returns True when it holds.
+ */
+function conditionHolds(requires: StepCondition, path: string, game: TutorialGame): boolean {
+  return requires === 'pattern'
+    ? path !== 'setup'
+    : requires === 'draft'
+      ? game.hand !== null
+      : (game.window?.placedCount ?? 0) >= 1
 }
 
 /**
@@ -57,7 +83,7 @@ export interface Tutorial {
  * flag unset), can be forced with `?tutorial=1`, and never shows again once
  * skipped or finished.
  */
-export function useTutorial(game: Game, path: string, enabled?: boolean): Tutorial {
+export function useTutorial(game: TutorialGame, path: string, enabled?: boolean): Tutorial {
   const [active, setActive] = useState(() => {
     if (enabled !== undefined) return enabled
     const params = new URLSearchParams(window.location.search)
@@ -71,6 +97,8 @@ export function useTutorial(game: Game, path: string, enabled?: boolean): Tutori
   })
   const [step, setStep] = useState(0)
   const placedSeen = useRef(false)
+  // Conditions that already held when the tutorial was restarted: those steps wait for the button.
+  const [heldAtRestart, setHeldAtRestart] = useState<ReadonlySet<StepCondition>>(() => new Set())
 
   const finish = useCallback(() => {
     try {
@@ -86,21 +114,15 @@ export function useTutorial(game: Game, path: string, enabled?: boolean): Tutori
     if (!active) return
     for (let i = step; i < TUTORIAL_STEPS.length; i++) {
       const requires = TUTORIAL_STEPS[i]!.requires
-      if (requires === undefined) break
-      const satisfied =
-        requires === 'pattern'
-          ? path !== 'setup'
-          : requires === 'draft'
-            ? game.hand !== null
-            : (game.window?.placedCount ?? 0) >= 1
-      if (!satisfied) break
+      if (requires === undefined || heldAtRestart.has(requires)) break
+      if (!conditionHolds(requires, path, game)) break
       if (i === TUTORIAL_STEPS.length - 1) {
         finish()
         return
       }
       setStep(i + 1)
     }
-  }, [active, step, path, game, finish])
+  }, [active, step, path, game, finish, heldAtRestart])
 
   // a placement while teaching step 2 jumps to the post-placement rules
   useEffect(() => {
@@ -121,5 +143,19 @@ export function useTutorial(game: Game, path: string, enabled?: boolean): Tutori
 
   const skip = finish
 
-  return { active, step, next, skip }
+  const restart = useCallback(() => {
+    const held = new Set<StepCondition>()
+    for (const condition of ['pattern', 'draft', 'placed1'] as const) {
+      if (conditionHolds(condition, path, game)) held.add(condition)
+    }
+    placedSeen.current = (game.window?.placedCount ?? 0) >= 1
+    setHeldAtRestart(held)
+    setStep(0)
+    setActive(true)
+  }, [path, game])
+
+  const requires = TUTORIAL_STEPS[step]?.requires
+  const showNext = requires === undefined || heldAtRestart.has(requires)
+
+  return { active, step, next, skip, restart, showNext }
 }

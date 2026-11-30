@@ -1,5 +1,5 @@
-import { REFRACTION_BY_COLOR } from '../engine/types'
-import type { Die } from '../engine/types'
+import { refractionOf } from '@controller/GameController'
+import type { DieData as Die } from '@model'
 import { DIE_SIZES, dieLabel, REFRACTION_SYMBOLS } from './palette'
 import type { DieSize } from './palette'
 import './gameplay.css'
@@ -22,7 +22,7 @@ export function DieFace({
   testId?: string
   className?: string
 }) {
-  const refraction = REFRACTION_BY_COLOR[die.color]
+  const refraction = refractionOf(die.color)
   return (
     <div
       data-testid={testId}

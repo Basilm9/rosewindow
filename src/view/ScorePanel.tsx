@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Game } from '../engine/game'
+import type { GameReadModel } from '@controller/GameController'
 import { useCountUp } from '../hooks/useCountUp'
 import { sfx } from '../dev/sfx'
 import { Icon } from './Icon'
@@ -36,7 +36,7 @@ export function ScorePanel({
   multiplier,
   onPause,
 }: {
-  game: Game
+  game: GameReadModel
   /** Score to display: during the beam this climbs with each strike. */
   score: number
   round: number
@@ -79,7 +79,7 @@ export function ScorePanel({
               key={multiplier}
               className="hud__mult"
               data-testid="live-multiplier"
-              style={{ '--heat': MULTIPLIER_HEAT[Math.min(multiplier, 5)] } as React.CSSProperties}
+              style={{ '--heat': MULTIPLIER_HEAT[Math.min(multiplier, game.config.multiplierCap)] } as React.CSSProperties}
             >
               ×{multiplier}
             </span>

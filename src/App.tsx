@@ -1,14 +1,77 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { clearSession, loadSession, saveSession } from './hooks/runSession'
-import type { RunSession } from './hooks/runSession'
+import { Game, createGameConfig } from '@model'
+import { BeamAnimationController, GameController } from '@controller'
+import type { GameReadModel } from '@controller'
+import { ACHIEVEMENTS, ChallengeCodec, PlayerProfile, RunRecorder, getLevel } from '@progression'
+import type { RecordOutcome, RunSession } from '@progression'
 import { GameScreen } from './view/GameScreen'
+import { GameControllerProvider } from './view/GameControllerContext'
 import { RoseArt } from './view/RoseArt'
-import { getLevel, loadProfile, recordRun, saveProfile } from './progression/profile'
-import type { ProfileData } from './progression/profile'
-import { challengeUrl, createChallenge, dailyChallenge, decodeChallenge } from './progression/challenges'
-import type { Game } from './engine/game'
+import { fastForward } from './dev/autoPlayer'
 
-type RunRewards = ReturnType<typeof recordRun>
+/** Friend challenges and the daily window. */
+const codec = new ChallengeCodec()
+
+/** Whether the viewer prefers reduced motion (NFR-5.6), read once. */
+const REDUCED_MOTION =
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * Builds a run's model and controllers. The game is restored by replaying the recorded actions
+ * (never from a stored board), or fast-forwarded for the dev `round` demo. Every action that takes
+ * effect is recorded; the beam controller reports completion to the game controller.
+ *
+ * @param session - The run.
+ * @returns The game, both controllers and the recorder.
+ */
+function buildRun(session: RunSession) {
+  const game =
+    session.actions.length > 0
+      ? (RunRecorder.restore({ seed: session.seed, actions: session.actions }) ??
+        new Game(createGameConfig(session.seed)))
+      : fastForward(session.seed, session.targetRound)
+  const recorder = new RunRecorder()
+  recorder.begin(session)
+  const controller = new GameController(game, { onAction: (action) => recorder.record(action) })
+  const beam = new BeamAnimationController(game, () => controller.beamAnimationDone(), {
+    reducedMotion: REDUCED_MOTION,
+  })
+  return { controller, beam }
+}
+
+/**
+ * One run: owns its controllers for its lifetime (keyed by the session id in `App`), starts and
+ * stops them with the component (React StrictMode safe), replays a beam published before anything
+ * listened, and pauses the beam with the run (FR-17.1).
+ */
+function Run(props: Omit<Parameters<typeof GameScreen>[0], never> & { session: RunSession }) {
+  const [{ controller, beam }] = useState(() => buildRun(props.session))
+  useEffect(() => {
+    controller.start()
+    const detach = beam.attach()
+    if (controller.statePath === 'round.illuminate') beam.recover()
+    let paused = controller.statePath === 'paused'
+    const unsubscribe = controller.subscribe(() => {
+      const nowPaused = controller.statePath === 'paused'
+      if (nowPaused && !paused) beam.pause()
+      if (!nowPaused && paused) beam.resume()
+      paused = nowPaused
+    })
+    return () => {
+      unsubscribe()
+      detach()
+      beam.dispose()
+      controller.stop()
+    }
+  }, [controller, beam])
+  return (
+    <GameControllerProvider controller={controller} beam={beam}>
+      <GameScreen {...props} />
+    </GameControllerProvider>
+  )
+}
 
 const TUTORIAL_KEY = 'rosewindow-tutorial'
 
@@ -33,7 +96,7 @@ function newSession(overrides: Partial<RunSession> = {}): RunSession {
 function sessionFromUrl(): RunSession | null {
   const params = new URLSearchParams(window.location.search)
   if (params.has('challenge')) {
-    const challenge = decodeChallenge(params.get('challenge') ?? '')
+    const challenge = codec.decode(params.get('challenge') ?? '')
     return challenge ? newSession({ ...challenge, mode: 'challenge' }) : null
   }
   if (!params.has('seed') && !params.has('round') && params.get('tutorial') !== '1') return null
@@ -58,10 +121,10 @@ function tutorialSeen(): boolean {
  * Boot order, like any mobile game: a link's run, else the run you left, else a
  * fresh window (first launch starts the guided tutorial on the teaching seed).
  */
-function bootSession(profile: ProfileData): RunSession {
+function bootSession(profile: PlayerProfile): RunSession {
   const fromUrl = sessionFromUrl()
   if (fromUrl) return fromUrl
-  const saved = loadSession()
+  const saved = new RunRecorder().load()
   // A resumed first-run keeps coaching only until the tutorial is finished or skipped.
   if (saved) return { ...saved, tutorial: saved.tutorial && !tutorialSeen() }
   const firstRun = profile.totalRuns === 0 && !tutorialSeen()
@@ -69,11 +132,11 @@ function bootSession(profile: ProfileData): RunSession {
 }
 
 export default function App() {
-  const [profile, setProfile] = useState(loadProfile)
+  const [profile, setProfile] = useState(() => PlayerProfile.load())
   const profileRef = useRef(profile)
   const [session, setSession] = useState<RunSession>(() => bootSession(profileRef.current))
   const [toast, setToast] = useState('')
-  const [rewards, setRewards] = useState<RunRewards | null>(null)
+  const [rewards, setRewards] = useState<RecordOutcome | null>(null)
 
   useEffect(() => {
     if (!toast) return
@@ -83,30 +146,32 @@ export default function App() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    if (params.has('challenge') && !decodeChallenge(params.get('challenge') ?? '')) {
+    if (params.has('challenge') && !codec.decode(params.get('challenge') ?? '')) {
       setToast('That challenge link is incomplete. Here’s a fresh window instead.')
       window.history.replaceState({}, '', window.location.pathname)
     }
   }, [])
 
-  const updateProfile = useCallback((next: ProfileData) => {
+  const updateProfile = useCallback((next: PlayerProfile) => {
     profileRef.current = next
     setProfile(next)
-    if (!saveProfile(next)) setToast('Progress can’t be saved in this browser, so it resets on reload.')
+    if (!next.save()) setToast('Progress can’t be saved in this browser, so it resets on reload.')
   }, [])
 
   const start = useCallback((overrides: Partial<RunSession> = {}) => {
     const run = newSession(overrides)
     setRewards(null)
-    saveSession(run)
+    const recorder = new RunRecorder()
+    recorder.begin(run)
+    recorder.save()
     setSession(run)
     window.history.replaceState({}, '', window.location.pathname)
   }, [])
 
   const complete = useCallback(
-    (game: Game, run: RunSession) => {
+    (game: GameReadModel, run: RunSession) => {
       if (run.targetRound > 1 || !game.report || !game.window) return
-      const result = recordRun(profileRef.current, {
+      const result = profileRef.current.recordRun({
         id: run.id,
         seed: game.config.seed,
         patternId: game.window.pattern.id,
@@ -118,20 +183,20 @@ export default function App() {
       if (result.recorded) {
         updateProfile(result.profile)
         setRewards(result)
-        clearSession()
+        new RunRecorder().clear()
       }
     },
     [updateProfile],
   )
 
-  const share = async (game: Game) => {
+  const share = async (game: GameReadModel) => {
     if (!game.report || !game.window) return
-    const challenge = createChallenge({
+    const challenge = codec.create({
       seed: session.seed,
       patternId: game.window.pattern.id,
       targetScore: game.report.total,
     })
-    const url = challengeUrl(challenge, window.location.href)
+    const url = codec.shareUrl(challenge, window.location.href)
     const text = `I lit ${game.report.total} on this Rose Window. Can you beat it?`
     try {
       if (navigator.share) {
@@ -147,7 +212,7 @@ export default function App() {
   }
 
   const daily = () => {
-    const today = dailyChallenge(new Date())
+    const today = codec.daily(new Date())
     start({ mode: 'daily', seed: today.seed, patternId: today.patternId })
   }
 
@@ -161,12 +226,15 @@ export default function App() {
           ))}
         </div>
       </div>
-      <GameScreen
+      <Run
         key={session.id}
         session={session}
-        level={getLevel(profile.xp).level}
+        level={profile.level.level}
+        levels={{ before: getLevel(profile.xp - (rewards?.xpEarned ?? 0)), after: profile.level }}
+        achievementTitles={(rewards?.newAchievements ?? []).map(
+          (id) => ACHIEVEMENTS.find((achievement) => achievement.id === id)?.title ?? id,
+        )}
         best={profile.bestScore}
-        xp={profile.xp}
         rewards={rewards}
         onComplete={complete}
         onNew={() => start()}

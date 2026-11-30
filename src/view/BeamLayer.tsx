@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import type { BeamAnimationController, BeamStep } from '@controller/BeamAnimationController'
-import type { BeamPath } from '../engine/beamTracer'
+import type { BeamStep } from '@controller/BeamAnimationController'
+import type { LegacyBeamPathData as BeamPath } from '@model'
+import { useBeamController, useGameController } from './gameControllerHooks'
 import { sfx } from '../dev/sfx'
 import { MULTIPLIER_HEAT } from './palette'
 
@@ -13,8 +14,6 @@ import { MULTIPLIER_HEAT } from './palette'
  * controller, not this view, paces the steps and releases the illuminate gate.
  */
 
-/** The part of the `BeamAnimationController` the layer reads. */
-export type BeamPlaybackSource = Pick<BeamAnimationController, 'addPlaybackListener' | 'playbackState'>
 
 /** Cell center in board units: 3% inset, 2% gaps, 22-unit cells. */
 function cellCenter(position: { row: number; col: number }): { x: number; y: number } {
@@ -45,14 +44,9 @@ function floatFor(step: BeamStep, id: number): FloatScore | null {
   }
 }
 
-export function BeamLayer({
-  path,
-  playback,
-}: {
-  path: BeamPath
-  /** The controller playing this beam; the layer draws its steps. */
-  playback: BeamPlaybackSource
-}) {
+export function BeamLayer({ path }: { path: BeamPath }) {
+  const playback = useBeamController()
+  const multiplierCap = useGameController().game.config.multiplierCap
   const [index, setIndex] = useState(0)
   const [finished, setFinished] = useState(false)
   const [floats, setFloats] = useState<FloatScore[]>([])
@@ -227,7 +221,7 @@ export function BeamLayer({
                 textAnchor="middle"
                 className="beam-float"
                 fontSize={4.6}
-                fill={MULTIPLIER_HEAT[Math.min(f.multiplier, 5)]}
+                fill={MULTIPLIER_HEAT[Math.min(f.multiplier, multiplierCap)]}
                 stroke="#0a0612"
                 strokeWidth={1.1}
                 strokeLinejoin="round"

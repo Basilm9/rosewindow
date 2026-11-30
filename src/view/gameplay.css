@@ -363,6 +363,12 @@
 
 /* Geometry is load-bearing: 3% padding + 2% gaps + 22% cells puts cell centers
    at 14 + 24·i in the beam's 0–100 viewBox. */
+.glass-board__row,
+.glass-board__beam {
+  /* Grid rows and the beam wrapper exist for assistive technology only (F-03): layout unchanged. */
+  display: contents;
+}
+
 .glass-board {
   position: relative;
   display: grid;

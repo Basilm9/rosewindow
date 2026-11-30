@@ -160,11 +160,22 @@ export default tseslint.config(
               allowTypeImports: true,
               message: 'Views use model types only (§5).',
             },
-            // The relative '../progression/*' imports of the old views are closed in prompt 58.
             {
               group: ['@progression', '@progression/*'],
               allowTypeImports: true,
               message: 'Views use progression types only (§5).',
+            },
+            // Prompt 58: views reach state only through the controllers.
+            {
+              group: [
+                '**/engine/*',
+                '**/machine/*',
+                '**/hooks/useGame',
+                '**/hooks/runSession',
+                '../progression',
+                '../progression/*',
+              ],
+              message: 'Views get state through GameController and useModelEvents, not legacy modules (§5).',
             },
           ],
         },
