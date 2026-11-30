@@ -74,8 +74,8 @@ Thresholds: see `00-master-context.md` section 4. Variant = the developer/branch
 | 68 | AT-07 Deadlocked Round | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | — | — | 31/31 + AT-07 Pass | — | — | green | inc-68-green |
 | 69 | AT-08 Complete a Run and Review the Score | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | — | — | 31/31 + AT-08 Pass | — | — | green | inc-69-green |
 | 70 | AT-09 Recast the Draft | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | — | — | 31/31 + AT-09 Pass | — | — | green | inc-70-green |
-| 71 | AT-10 Interrupt and Restore | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | 0 | green | inc-71-green |
-| 72 | AT-11 Suspend a Run | | | | | | | | | | |
+| 71 | AT-10 Interrupt and Restore | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | — | green | inc-71-green |
+| 72 | AT-11 Suspend a Run | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | — | green | inc-72-green |
 | 73 | AT-12 First-Time Tutorial | | | | | | | | | | |
 | 74 | AT-13 Audio Control | | | | | | | | | | |
 | 75 | AT-14 Daily Challenge | | | | | | | | | | |
@@ -129,3 +129,4 @@ Thresholds: see `00-master-context.md` section 4. Variant = the developer/branch
 - 48 (CRITICAL): Game.test.ts (22 reference cases ported — prompt said 21; 7 error-kind, 13 transition, golden G1–G6) + GameSafety.test.ts (NFR-6.1–6.4 × seeds 1–100 = 400 rows, ~3 s); setup literals pinned from the OLD Game at inc-46-green (separate worktree), identical to new; mutation check: commit-before-validate 103 failures (golden master stayed green — only NFR-6.1 caught it), totalScore drops last round 103, refresh restores a placement 101, swapped construction order 65; hash restored each time; golden constants unedited.
 - NFR-1.8 (Step 4, Darren): tests/model/Reliability.test.ts — seeds 1–1000, full games with the max-flex auto-player: 1000/1000 completed, 0 failures (thrown, not-gameOver, beam repeats/bad endings, drift, missing drift readings); longest beam 13 of 64; 8000 rounds, 1370 forfeited; ~13 s. Rule of three: failure rate < 0.3 % at 95 % confidence. Mutation (forfeitRound skips roundScored) caught by the missing-drift-reading check; hash restored.
 - 71: AT-10 restore (dry run): restored in 86 ms (NFR-3.6/NFR-1.7, limit 1000 ms), state identical field by field (16 panes, round pips, total, round, placements left, recast count, draft, held), no dialog/tutorial/pattern choice, finished run not restored; harness now numbers new faults after F-05 (H6 updated); cosmetic: the spent beam trail from the previous round isn't redrawn after restore (decoration, not state) — Pass with note.
+- 72: AT-11 suspend (dry run), NFR-6.5: held die, counters, board and draft identical after an outside tap while paused (menu closes, nothing placed) and after Resume; pause sheet covers the tray (mockup 07), resumed board matches 03; covered() check is weak (scrim covers everything) — snapshot equality is the real evidence.
