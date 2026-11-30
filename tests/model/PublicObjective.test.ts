@@ -12,8 +12,8 @@
  *  catalogue     A1 ALL has 8 unique ids    A2 covers the 4 families
  *                A3 ids in reference order (literal array of the 8 ids)       [inc-37 check 1]
  *                A4 points table: [1,1,5,5,4,4,1,3] read from each strategy
- *                A5 ALL_PUBLIC_OBJECTIVES (src/engine/objectives.ts) is the same array as
- *                   PublicObjective.ALL                                       [inc-37 check 2]
+ *                (A5, the ALL_PUBLIC_OBJECTIVES shim identity check, was removed with the
+ *                   shim in prompt 59)                                        [inc-37 check 2]
  *                A6 every ALL entry scores the L5 grid "R1 B2 Y3 G4 / R1 B1 Y1 G1" as computed
  *                   by hand: [6,2,10,0,4,0,8,12] (odd: R1 Y3 R1 B1 Y1 G1; even: B2 G4; both rows
  *                   colour-diverse; no full column; row 0 value-diverse; all 8 dice have no
@@ -31,7 +31,6 @@
  * Error kinds: none (PublicObjective raises no exception).
  */
 import { describe, expect, it } from 'vitest'
-import { ALL_PUBLIC_OBJECTIVES } from '../../src/engine/objectives'
 import type { Objective } from '../../src/model/Objective'
 import { PublicObjective } from '../../src/model/PublicObjective'
 import type { PublicObjectiveStrategy } from '../../src/model/PublicObjective'
@@ -285,9 +284,6 @@ describe('PublicObjective.ALL — catalogue', () => {
     expect(objective.strategy).toHaveProperty(field, points)
   })
 
-  it('A5 ALL_PUBLIC_OBJECTIVES (engine shim) is the same array as PublicObjective.ALL', () => {
-    expect(ALL_PUBLIC_OBJECTIVES).toBe(PublicObjective.ALL)
-  })
 
   it.each(L5_SCORE_TABLE)('A6 ALL[%i] %s scores %i on the L5 grid', (index, id, points) => {
     const objective = PublicObjective.ALL[index]!

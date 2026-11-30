@@ -7,14 +7,18 @@ type TutorialGame = Pick<GameReadModel, 'hand' | 'window'>
 /** A condition a step can wait for. */
 type StepCondition = NonNullable<TutorialStep['requires']>
 
+/** One tutorial step. */
 export interface TutorialStep {
+  /** The step's heading. */
   readonly title: string
+  /** The step's text. */
   readonly body: string
   /**
    * When set, the step auto-advances once the condition holds (the player just
    * performed the taught action). Unset steps advance via the Next button.
    */
   readonly requires?: 'pattern' | 'draft' | 'placed1'
+  /** Label of the last step's button. */
   readonly cta?: string
 }
 
@@ -51,10 +55,15 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
 
 const STORAGE_KEY = 'rosewindow-tutorial'
 
+/** The tutorial's state and actions. */
 export interface Tutorial {
+  /** Whether the coach is showing. */
   active: boolean
+  /** The current step index. */
   step: number
+  /** Advances one step (finishing after the last). */
   next: () => void
+  /** Ends the tutorial for good. */
   skip: () => void
   /** Restarts the tutorial at step 1 on the current screen; the run is untouched (FR-9.4). */
   restart: () => void

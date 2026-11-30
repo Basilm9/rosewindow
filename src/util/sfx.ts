@@ -17,6 +17,11 @@ if (typeof window !== 'undefined') {
   window.addEventListener('keydown', unlock)
 }
 
+/**
+ * Whether the player muted the game earlier (stored on the device).
+ *
+ * @returns True when muted; false when storage is unavailable.
+ */
 function readMuted(): boolean {
   try {
     return typeof localStorage !== 'undefined' && localStorage.getItem('rosewindow-muted') === '1'
@@ -25,12 +30,17 @@ function readMuted(): boolean {
   }
 }
 
+/**
+ * The shared audio context, created on first use after the page was unlocked by a gesture.
+ *
+ * @returns The context, or `null` while muted, locked or unsupported.
+ */
 function audio(): AudioContext | null {
   if (muted || !unlocked) return null
   if (ctx === null) {
     const Ctor =
       window.AudioContext ??
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      (window as unknown as Partial<Record<'webkitAudioContext', typeof AudioContext>>).webkitAudioContext
     if (Ctor === undefined) return null
     ctx = new Ctor()
   }
@@ -38,11 +48,26 @@ function audio(): AudioContext | null {
   return ctx
 }
 
-function tone(
-  freq: number,
-  duration: number,
-  options: { type?: OscillatorType; gain?: number; delay?: number; slideTo?: number } = {},
-): void {
+/** Shape of a synthesized tone. */
+interface ToneOptions {
+  /** Oscillator waveform. */
+  type?: OscillatorType
+  /** Peak gain. */
+  gain?: number
+  /** Start delay in seconds. */
+  delay?: number
+  /** Frequency to glide to over the tone. */
+  slideTo?: number
+}
+
+/**
+ * Plays one synthesized tone.
+ *
+ * @param freq - Start frequency in Hz.
+ * @param duration - Length in seconds.
+ * @param options - Waveform, gain, delay and glide.
+ */
+function tone(freq: number, duration: number, options: ToneOptions = {}): void {
   const ac = audio()
   if (ac === null) return
   const { type = 'sine', gain = 0.06, delay = 0, slideTo } = options
@@ -60,15 +85,32 @@ function tone(
   osc.stop(t0 + duration + 0.05)
 }
 
-/** Short filtered noise burst — the "shff" of glass sliding or a whoosh. */
-function noise(duration: number, options: { gain?: number; from?: number; to?: number; delay?: number } = {}) {
+/** Shape of a noise burst. */
+interface NoiseOptions {
+  /** Peak gain. */
+  gain?: number
+  /** Band-pass start frequency in Hz. */
+  from?: number
+  /** Band-pass end frequency in Hz. */
+  to?: number
+  /** Start delay in seconds. */
+  delay?: number
+}
+
+/**
+ * Short filtered noise burst — the "shff" of glass sliding or a whoosh.
+ *
+ * @param duration - Length in seconds.
+ * @param options - Gain, sweep and delay.
+ */
+function noise(duration: number, options: NoiseOptions = {}) {
   const ac = audio()
   if (ac === null) return
   const { gain = 0.05, from = 800, to = 3200, delay = 0 } = options
   const length = Math.max(1, Math.floor(ac.sampleRate * duration))
   const buffer = ac.createBuffer(1, length, ac.sampleRate)
   const data = buffer.getChannelData(0)
-  // Deterministic LCG noise: no Math.random anywhere in the project.
+  // Deterministic LCG noise: no unseeded random source anywhere in the project.
   let seed = 22222
   for (let i = 0; i < length; i++) {
     seed = (seed * 1103515245 + 12345) & 0x7fffffff
@@ -90,6 +132,11 @@ function noise(duration: number, options: { gain?: number; from?: number; to?: n
   src.start(t0)
 }
 
+/**
+ * Vibrates the device, when supported and not muted.
+ *
+ * @param pattern - A vibration length or pattern in milliseconds.
+ */
 function buzz(pattern: number | number[]): void {
   if (muted || !unlocked) return
   try {

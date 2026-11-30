@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { bestPair, fastForward } from '../../src/dev/autoPlayer'
+import { bestPair, fastForward } from '../../src/util/autoPlayer'
 
 test('a deadlocked initial round recovers its beam and leaves the animation gate', async ({
   page,

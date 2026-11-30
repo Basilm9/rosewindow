@@ -3,7 +3,7 @@ import type { CellConstraint, ColorConstraint, OpenConstraint, ValueConstraint }
 
 /** A printed demand, narrowed by its `kind`. */
 type Demand = ColorConstraint | ValueConstraint | OpenConstraint
-import { sfx } from '../dev/sfx'
+import { sfx } from '@util/sfx'
 import { Icon } from './Icon'
 
 function MiniCell({ constraint: printed }: { constraint: CellConstraint }) {

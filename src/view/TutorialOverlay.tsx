@@ -1,4 +1,4 @@
-import { TUTORIAL_STEPS } from '../hooks/useTutorial'
+import { TUTORIAL_STEPS } from '@view/hooks/useTutorial'
 
 /** Coach bubble: never covers the board or tray, so every step stays playable. */
 export function TutorialOverlay({

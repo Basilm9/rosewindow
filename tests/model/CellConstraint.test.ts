@@ -15,8 +15,7 @@ import type { CellConstraint } from '../../src/model/CellConstraint'
 import { ColorConstraint, OpenConstraint, ValueConstraint } from '../../src/model/CellConstraint'
 import { Die, DIE_COLORS } from '../../src/model/Die'
 import { GameError } from '../../src/model/GameError'
-import * as engine from '../../src/engine/types'
-import { parseConstraints } from '../../src/engine/patterns'
+import { WindowPattern } from '../../src/model/WindowPattern'
 
 /** Matches a thrown {@link GameError} whose violation kind is `invalidArgument`. */
 const INVALID_ARGUMENT = expect.objectContaining({
@@ -139,20 +138,11 @@ describe('describe() for rejection toasts (FR-4.11)', () => {
   })
 })
 
-describe('single definition shared with the engine shim', () => {
-  it('engine/types re-exports the very same classes', () => {
-    expect(engine.OpenConstraint).toBe(OpenConstraint)
-    expect(engine.ColorConstraint).toBe(ColorConstraint)
-    expect(engine.ValueConstraint).toBe(ValueConstraint)
-  })
-
-  it('parseConstraints yields model instances (instanceof from both import paths)', () => {
-    const [color, value, open] = parseConstraints(['R3.', '...', '...'])[0]!
+describe('pattern parsing yields the model classes', () => {
+  it('WindowPattern.parseConstraints yields model instances', () => {
+    const [color, value, open] = WindowPattern.parseConstraints(['R3.', '...', '...'])[0]!
     expect(color).toBeInstanceOf(ColorConstraint)
-    expect(color).toBeInstanceOf(engine.ColorConstraint)
     expect(value).toBeInstanceOf(ValueConstraint)
-    expect(value).toBeInstanceOf(engine.ValueConstraint)
     expect(open).toBeInstanceOf(OpenConstraint)
-    expect(open).toBeInstanceOf(engine.OpenConstraint)
   })
 })

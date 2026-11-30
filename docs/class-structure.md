@@ -1,76 +1,71 @@
-# Rose Window class requirement
+# Rose Window class structure
 
-Updated 2026-10-21: the assignment requires at least **15 distinct classes**.
-The implementation has **15 concrete production classes** within the existing
-15 engine modules. Each class is instantiated or called by the running game.
-Interfaces, type aliases, React function components, and test fixtures do not
-contribute to the class count.
+The assignment requires at least **15 distinct classes**. After the push-MVC migration (MoT prompts
+01–59) the game has **36 concrete production classes** in four packages. Interfaces, type aliases,
+React function components and test fixtures do not count. `pnpm check:classes` prints the inventory
+with source locations (it parses `src/` with the TypeScript compiler API and requires at least 15
+unique exported, named, concrete class declarations), and `pnpm test` runs it before Vitest.
 
-The [UML class diagram](uml-class-diagram.md) shows the classes' fields,
-operations, and main relationships. It is generated from production TypeScript
-by `scripts/generate-uml.mjs` after every successful `pnpm typecheck`, including
-the check performed by `pnpm build`. Run `pnpm uml` for a standalone refresh.
-Class additions, removals, member changes, and source relationships are derived
-from the compiler; do not edit the generated diagram by hand.
+The [UML class diagram](uml-class-diagram.md) shows each class's fields, operations and
+relationships, grouped by package, with the import-rule report. It is generated from the production
+TypeScript by `scripts/generate-uml.mjs` after every successful `pnpm typecheck`; run `pnpm uml` for
+a standalone refresh. Do not edit the generated diagram by hand.
 
-The six existing classes are retained. Nine responsibilities previously expressed
-as interfaces, data literals, or functions now have class implementations:
+## Packages
 
-1. `GameConfig` — immutable run settings and canonical seed; snapshots tier
-   overrides. [config.ts](../src/engine/config.ts)
-2. `SeededRandom` — mulberry32 state and a bound callback for injection; preserves
-   the original random stream. [rng.ts](../src/engine/rng.ts)
-3. `Die` — immutable color/value data with structural equality, including data
-   restored from JSON. DiceBag constructs these dice. [types.ts](../src/engine/types.ts)
-4. `OpenConstraint` — accepts every die on an open pane. [types.ts](../src/engine/types.ts)
-5. `ColorConstraint` — accepts dice of the demanded color. [types.ts](../src/engine/types.ts)
-6. `ValueConstraint` — accepts dice of the demanded value. [types.ts](../src/engine/types.ts)
-7. `PlacementValidator` — evaluates the existing placement laws in their fixed
-   order and throws structured placement errors. [placementValidator.ts](../src/engine/placementValidator.ts)
-8. `BeamTracer` — traces and scores the beam with the run's multiplier ceiling;
-   keeps traversal state local to each trace. [beamTracer.ts](../src/engine/beamTracer.ts)
-9. `ScoreCalculator` — produces objective lines, beam total, final total, and tier
-   using the run's tier settings. [scoreCalculator.ts](../src/engine/scoreCalculator.ts)
-10. `GlassWindow` — owns the board and exposes cell and occupancy queries.
-    [glassWindow.ts](../src/engine/glassWindow.ts)
-11. `DiceBag` — builds, shuffles, draws, and returns the run's dice using injected
-    randomness. [diceBag.ts](../src/engine/diceBag.ts)
-12. `DraftPool` — owns the visible dice and handles taking and returning dice.
-    [draftPool.ts](../src/engine/draftPool.ts)
-13. `Game` — sequences rounds, owns the model state, calls validation/tracing/scoring
-    services, and broadcasts semantic events. [game.ts](../src/engine/game.ts)
-14. `GameError` — carries a machine-readable rule violation.
-    [errors.ts](../src/engine/errors.ts)
-15. `PlacementError` — specializes GameError for placement-law violations.
-    [errors.ts](../src/engine/errors.ts)
+| Package | Folder | May import |
+| --- | --- | --- |
+| MVC infrastructure | `src/mvc` | nothing |
+| Model | `src/model` | `@mvc` only (no React, DOM, storage or XState) |
+| Controller | `src/controller` | `@model`, `@mvc`, XState |
+| View | `src/view` | `@controller`, `@mvc`, `@util`, model and progression types |
+| Progression | `src/progression` | `@model` |
+| Utility | `src/util` | `@model` |
 
-The model remains pure TypeScript in `src/engine/`; XState controls interaction
-phases in `src/machine/`, and React components render in `src/view/`. Game directly
-uses the new RNG, validator, tracer, and calculator classes. Pattern parsing
-constructs constraint objects whose `accepts` methods are called by validation.
-Existing function entry points delegate to the class implementations so existing
-callers and regression tests continue to exercise the same rules.
+Design detail: `ctxt/MVC_RoseWindow.md` (section 4 class list, section 5 import rules, section 6
+statecharts).
 
-Run `pnpm check:classes` to print the inventory with source locations. The script
-parses `src/` with the TypeScript compiler API and requires at least 15 unique
-exported, named, concrete class declarations. It excludes abstract and ambient
-declarations. `pnpm test` runs this check before Vitest, so the existing CI test
-step enforces the minimum too.
+## Classes
 
-The golden master remains seed **3**, pattern **novice-rose**, max-flex auto-player:
-round scores **5, 5, 31, 16, 2, 7, 53, 37**, beam total **156**. Beam score timing,
-V−1 lockout, multiplier cap, cycle guard, draw order, and objective scoring retain
-their existing tests and values.
+**Model (24 classes and 7 events)**
 
-The supplied co-author documents were reviewed as design references:
+1. `GameConfig` — immutable run settings and the canonical seed. [GameConfig.ts](../src/model/GameConfig.ts)
+2. `SeededRandom` — the mulberry32 stream every random choice draws from. [SeededRandom.ts](../src/model/SeededRandom.ts)
+3. `Die` — immutable color and value. [Die.ts](../src/model/Die.ts)
+4. `Direction` — the four compass directions and their turns. [Direction.ts](../src/model/Direction.ts)
+5. `OpenConstraint`, 6. `ColorConstraint`, 7. `ValueConstraint` — the printed demands of a pane. [CellConstraint.ts](../src/model/CellConstraint.ts)
+8. `WindowPattern` — a window's printed demands and the pattern catalogue. [WindowPattern.ts](../src/model/WindowPattern.ts)
+9. `WindowCell` — one pane: its demand and its die. [WindowCell.ts](../src/model/WindowCell.ts)
+10. `GlassWindow` — the 4×4 board and its occupancy queries. [GlassWindow.ts](../src/model/GlassWindow.ts)
+11. `DiceBag` — builds, shuffles, draws and takes back the run's dice. [DiceBag.ts](../src/model/DiceBag.ts)
+12. `DraftPool` — the visible dice. [DraftPool.ts](../src/model/DraftPool.ts)
+13. `PlacementValidator` — the placement laws in their fixed order. [PlacementValidator.ts](../src/model/PlacementValidator.ts)
+14. `EntryPoint` — where the beam enters each round. [EntryPoint.ts](../src/model/EntryPoint.ts)
+15. `BeamSegment`, 16. `BeamPath` — one step of a traced beam, and the whole trace. [BeamSegment.ts](../src/model/BeamSegment.ts), [BeamPath.ts](../src/model/BeamPath.ts)
+17. `BeamTracer` — traces and scores the beam (score before bend, V−1 lockout, cap, cycle guard). [BeamTracer.ts](../src/model/BeamTracer.ts)
+18. `PublicObjective`, 19. `PrivateObjective` — the dealt goals. [PublicObjective.ts](../src/model/PublicObjective.ts), [PrivateObjective.ts](../src/model/PrivateObjective.ts)
+20. `ScoreReport` — the itemized final score and tier. [ScoreReport.ts](../src/model/ScoreReport.ts)
+21. `ScoreCalculator` — builds the report from the window, objectives and beam total. [ScoreCalculator.ts](../src/model/ScoreCalculator.ts)
+22. `GameError`, 23. `PlacementError` — machine-readable rule violations. [GameError.ts](../src/model/GameError.ts)
+24. `Game` — the model facade: owns the run's state and publishes events (`extends AbstractModel<GameEvent>`). [Game.ts](../src/model/Game.ts)
+- Events: `DiePlacedEvent`, `PlacementRejectedEvent`, `DraftPoolRefreshedEvent`, `BeamTracedEvent`, `RoundScoredEvent`, `RoundForfeitedEvent`, `GameOverEvent`. [events.ts](../src/model/events.ts)
 
-- `MVC_RoseWindow.md` defines a 15-class minimum and proposes a larger push-MVC
-  migration with model, controller, event, and infrastructure classes. The nine
-  promoted responsibilities above also appear in that proposed class list.
-- `RoseWindowReqPrompt.txt` describes gameplay, determinism, architecture, and
-  acceptance criteria. Its rules help constrain this refactor.
-- `GUI_mockupsRoseWindow.md` supplies screen references for future view work.
-- `promptForPromptGenRoseWindow.txt` describes a separate prompt-generation
-  workflow for the larger MVC proposal. The requested change here implements
-  the class minimum in the current project; the full MVC migration and prompt
-  pack remain proposed work.
+**Controller (2 classes)**
+
+25. `GameController` — owns the game statechart; turns gestures into model calls; reports refusals to the view. [GameController.ts](../src/controller/GameController.ts), statechart [gameStatechart.ts](../src/controller/gameStatechart.ts)
+26. `BeamAnimationController` — owns the beam statechart and paces each beam's playback. [BeamAnimationController.ts](../src/controller/BeamAnimationController.ts), statechart [beamStatechart.ts](../src/controller/beamStatechart.ts)
+
+**Progression (3 classes)**
+
+27. `RunRecorder` — records admitted actions and restores a run by replaying them. [RunRecorder.ts](../src/progression/RunRecorder.ts)
+28. `PlayerProfile` — the immutable profile and its reward rules. [PlayerProfile.ts](../src/progression/PlayerProfile.ts)
+29. `ChallengeCodec` — friend-challenge codes and the daily window. [ChallengeCodec.ts](../src/progression/ChallengeCodec.ts)
+
+The MVC infrastructure (`ModelEvent`, `AbstractModel`, `AbstractController`) is abstract or a base
+class and is listed in the UML diagram; `sfx` and the auto-player in `src/util` are modules, not
+classes.
+
+## Golden master
+
+Seed **3**, pattern **novice-rose**, max-flex auto-player: round scores **5, 5, 31, 16, 2, 7, 53,
+37**, beam total **156**, final report 186 gold. Every increment keeps it.

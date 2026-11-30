@@ -125,17 +125,6 @@ export class Game extends AbstractModel<GameEvent> {
   }
 
   /**
-   * Legacy adapter: registers a plain callback as a {@link ModelListener}. Each call registers a
-   * new listener object, so the same function subscribed twice receives every event twice.
-   * @deprecated Use {@link AbstractModel.addModelListener}; removed in prompt 59.
-   * @param fn - called with every published event.
-   * @returns the unsubscribe function from {@link AbstractModel.addModelListener}.
-   */
-  subscribe(fn: (e: GameEvent) => void): () => void {
-    return this.addModelListener({ modelChanged: fn })
-  }
-
-  /**
    * The current phase.
    * @returns `patternSelection`, `draft`, `place` or `gameOver`.
    */

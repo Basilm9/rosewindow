@@ -24,14 +24,13 @@ Vite + React 19 + TypeScript (strict) + Tailwind CSS v4 + XState v5. Vitest for 
 
 ## Architecture rules
 
-- `src/engine/` is **pure TypeScript**: zero React, zero DOM, zero side effects. All game rules live here.
-- `src/machine/` (XState) orchestrates phases; the machine calls the engine. `snapshot.can()` is the phase-enforcement mechanism — no ad-hoc boolean flags.
-- `src/view/` is dumb: it renders state and maps events to CSS/SVG animations. **No game rule is ever evaluated in the view.**
-- All randomness goes through the injected seeded RNG (`src/engine/rng.ts`). Never call `Math.random()`.
+- Push MVC (`ctxt/MVC_RoseWindow.md`): `src/model/` is **pure TypeScript** — zero React, zero DOM, zero storage, zero XState. All game rules live here, and `Game` publishes semantic events to registered listeners.
+- `src/controller/` owns the two XState statecharts (`gameStatechart`, `beamStatechart`) through `GameController` and `BeamAnimationController`; guards only query the model. `snapshot.can()` is the phase-enforcement mechanism — no ad-hoc boolean flags.
+- `src/view/` is dumb: it renders state from `GameController` and `useModelEvents` and sends gestures to the controllers. **No game rule is ever evaluated in the view.** `src/progression/` (records, profile, challenges) never changes rules or scores; `src/util/` holds `sfx` and the auto-player. The import rules (section 5) are enforced by ESLint and the UML generator.
+- All randomness goes through the injected seeded RNG (`src/model/SeededRandom.ts`). Never call `Math.random()`.
 - Beam behavior constants (turn colors, lockout formula `V-1`, multiplier cap 5) live in a single `GameConfig`-style constants module — tunable data, not scattered literals.
 - Assignment requirement: maintain at least **15 distinct concrete production classes**. Interfaces, type aliases, React function components, and test helpers do not count. `pnpm check:classes` enforces this through the TypeScript compiler API; see `docs/class-structure.md` for the inventory.
-- Budget discipline: the engine stays ~15 modules. This is a file budget, separate from the class minimum. Do not add a module without a matching deletion or a stated reason.
-- Every exported engine declaration carries TSDoc (course documentation milestone); ambiguity resolutions (e.g., multiplier timing, cycle-guard semantics) are documented at the function that implements them.
+- Every exported model, controller and progression declaration carries TSDoc (course documentation milestone); ambiguity resolutions (e.g., multiplier timing, cycle-guard semantics) are documented at the function that implements them.
 
 ## Verification protocol (UI changes)
 

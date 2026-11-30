@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { BeamStep } from '@controller/BeamAnimationController'
 import type { LegacyBeamPathData as BeamPath } from '@model'
 import { useBeamController, useGameController } from './gameControllerHooks'
-import { sfx } from '../dev/sfx'
+import { sfx } from '@util/sfx'
 import { MULTIPLIER_HEAT } from './palette'
 
 /**

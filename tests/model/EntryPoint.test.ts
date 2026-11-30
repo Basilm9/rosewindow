@@ -12,7 +12,7 @@
  *  A7 every Direction is used at least once on 4x4
  *  A8 the full 16-entry allFor(4) sequence equals a precomputed constant (row-major, S/W/N/E)
  *  A9 allFor(3) has 12 entries and allFor(5) has 20 (4n entries on an n x n grid)
- *  A10 legacy allEntryPoints(4) equals the same 16-entry constant (shim; delete in Prompt 59)
+ *  (A10, the legacy allEntryPoints(4) shim check, was removed with the shim in prompt 59)
  *  I1 isInwardFor(4) table: (0,0,south) true; (0,0,north) false (outward);
  *     (0,1,east) false (parallel to its edge); (1,1,east) false (interior);
  *     (1,1,north) false (interior)
@@ -31,7 +31,6 @@ import { Direction } from '../../src/model/Direction'
 import { EntryPoint } from '../../src/model/EntryPoint'
 import type { EntryPointData } from '../../src/model/EntryPoint'
 import { GameError } from '../../src/model/GameError'
-import { allEntryPoints } from '../../src/engine/types'
 
 /** First five entries of allFor(4); verified once against the pre-inc-29 `allEntryPoints(4)`. */
 const FIRST_FIVE_4X4 = [
@@ -161,9 +160,6 @@ describe('EntryPoint.allFor', () => {
     expect(EntryPoint.allFor(n)).toHaveLength(length)
   })
 
-  it('A10 legacy allEntryPoints(4) delegates and yields the same sequence (remove in Prompt 59)', () => {
-    expect(allEntryPoints(4)).toEqual(ALL_4X4)
-  })
 })
 
 describe('EntryPoint.isInwardFor', () => {

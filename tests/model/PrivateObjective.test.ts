@@ -38,13 +38,7 @@
  *   with the fixed catalogues (documented, not tested).
  */
 import { describe, expect, it } from 'vitest'
-import { Game } from '../../src/engine/game'
-import {
-  ALL_PRIVATE_OBJECTIVES,
-  dealObjectives as shimDealObjectives,
-} from '../../src/engine/objectives'
-import type { PrivateObjective as LegacyPrivateObjective } from '../../src/engine/objectives'
-import { scorePrivateObjective } from '../../src/engine/scoreCalculator'
+import { Game } from '../../src/model/Game'
 import * as modelBarrel from '../../src/model'
 import { DIE_COLORS } from '../../src/model/Die'
 import type { DieColor } from '../../src/model/Die'
@@ -179,13 +173,13 @@ const COLOR_ROWS: readonly (readonly [DieColor])[] = REFERENCE_COLORS.map((c) =>
 const FIFTY_SEEDS: readonly number[] = Array.from({ length: 50 }, (_, s) => s)
 
 /** I3: the legacy plain literal for the red patron (old shape, fields filled by hand). */
-const LEGACY_RED: LegacyPrivateObjective = {
+const LEGACY_RED = {
   kind: 'private',
   id: 'patron-red',
   name: 'Patron of Red',
   description: 'Score the sum of values of your red dice.',
   color: 'red',
-}
+} as const
 
 /** D3: every public id dealt over seeds 0..seeds-1, each seed on a fresh stream. */
 const publicIdsSeenOver = (seeds: number): ReadonlySet<string> =>
@@ -250,9 +244,7 @@ describe('PrivateObjective.ALL — catalogue', () => {
     expect([...DIE_COLORS]).toEqual([...REFERENCE_COLORS])
   })
 
-  it('A4 the engine shim and the model barrel expose the model catalogue and deal', () => {
-    expect(ALL_PRIVATE_OBJECTIVES).toBe(PrivateObjective.ALL)
-    expect(shimDealObjectives).toBe(dealObjectives)
+  it('A4 the model barrel exposes the model catalogue and deal', () => {
     expect(modelBarrel.PrivateObjective).toBe(PrivateObjective)
     expect(modelBarrel.dealObjectives).toBe(dealObjectives)
   })
@@ -314,12 +306,12 @@ describe('PrivateObjective — Objective interface', () => {
     expect(PrivateObjective.from(red)).toBe(red)
   })
 
-  it('I3 from({ color }) and the legacy literal via scorePrivateObjective score the same', () => {
+  it('I3 from({ color }) and from the legacy plain literal score the same', () => {
     const fromColor = PrivateObjective.from({ color: 'red' })
     expect(fromColor).toBeInstanceOf(PrivateObjective)
     expect(fromColor.id).toBe('patron-red')
     expect(fromColor.score(parseGrid([...MIXED_ROWS]))).toBe(7)
-    expect(scorePrivateObjective(parseGrid([...MIXED_ROWS]), LEGACY_RED)).toBe(7)
+    expect(PrivateObjective.from(LEGACY_RED).score(parseGrid([...MIXED_ROWS]))).toBe(7)
   })
 })
 

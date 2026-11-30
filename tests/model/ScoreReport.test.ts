@@ -24,7 +24,7 @@
  * Error kinds: none (ScoreReport raises no exception).
  */
 import { describe, expect, it } from 'vitest'
-import { Game } from '../../src/engine/game'
+import { Game } from '../../src/model/Game'
 import { createGameConfig } from '../../src/model/GameConfig'
 import { ScoreReport } from '../../src/model/ScoreReport'
 import type { ScoreLine, Tier } from '../../src/model/ScoreReport'

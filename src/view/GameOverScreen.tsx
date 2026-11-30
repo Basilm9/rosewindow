@@ -4,8 +4,8 @@ import type { LevelProgress, RecordOutcome, RunMode } from '@progression'
 import { DieFace } from './Die'
 import { Icon } from './Icon'
 import { Shards } from './Fx'
-import { useCountUp } from '../hooks/useCountUp'
-import { sfx } from '../dev/sfx'
+import { useCountUp } from '@view/hooks/useCountUp'
+import { sfx } from '@util/sfx'
 
 const STEP_MS = 330
 

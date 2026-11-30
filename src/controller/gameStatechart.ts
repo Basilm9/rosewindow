@@ -134,7 +134,7 @@ export interface StateValueHolder {
 
 /**
  * Dot path of a snapshot's state: `'setup' | 'paused' | 'finalScoring' | 'gameOver'` or
- * `'round.<child>'` (moved from `src/hooks/useGame.ts`).
+ * `'round.<child>'`.
  */
 export function statePath(snapshot: StateValueHolder): string {
   const value = snapshot.value as string | Readonly<Record<'round', string>>

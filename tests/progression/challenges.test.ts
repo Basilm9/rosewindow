@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createGameConfig } from '../../src/engine/config'
-import { Game } from '../../src/engine/game'
-import { ALL_PATTERNS } from '../../src/engine/patterns'
+import { ALL_PATTERNS, Game, createGameConfig } from '../../src/model'
 import {
   CHALLENGE_RULESET,
   challengeUrl,

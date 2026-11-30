@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useTutorial } from '../hooks/useTutorial'
+import { useTutorial } from '@view/hooks/useTutorial'
 import type { GameFeedback, GameReadModel } from '@controller/GameController'
 import type { BeamRun } from '@controller/BeamAnimationController'
 import type {
@@ -13,7 +13,7 @@ import type {
 } from '@model'
 import type { LevelProgress, RecordOutcome, RunSession } from '@progression'
 import { useModelEvents } from '@mvc/react/useModelEvents'
-import { sfx } from '../dev/sfx'
+import { sfx } from '@util/sfx'
 import { useBeamController, useGameController, useGameSnapshot } from './gameControllerHooks'
 import { useControllerView } from './useControllerView'
 import { GlassBoard } from './GlassBoard'

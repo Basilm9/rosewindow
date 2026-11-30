@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { GameReadModel } from '@controller/GameController'
-import { useCountUp } from '../hooks/useCountUp'
-import { sfx } from '../dev/sfx'
+import { useCountUp } from '@view/hooks/useCountUp'
+import { sfx } from '@util/sfx'
 import { Icon } from './Icon'
 import { MULTIPLIER_HEAT } from './palette'
 

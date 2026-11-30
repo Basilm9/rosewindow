@@ -7,7 +7,7 @@ import type { RecordOutcome, RunSession } from '@progression'
 import { GameScreen } from './view/GameScreen'
 import { GameControllerProvider } from './view/GameControllerContext'
 import { RoseArt } from './view/RoseArt'
-import { fastForward } from './dev/autoPlayer'
+import { fastForward } from '@util/autoPlayer'
 
 /** Friend challenges and the daily window. */
 const codec = new ChallengeCodec()

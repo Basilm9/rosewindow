@@ -3,8 +3,8 @@
  * `src/util/autoPlayer`) is an edit to these imports and nothing else. Since prompt 47 `Game`
  * and `CellConstraint` come from `src/model`.
  */
-import { bestPair, fastForward } from '../../../src/dev/autoPlayer'
-import type { Candidate } from '../../../src/dev/autoPlayer'
+import { bestPair, fastForward } from '../../../src/util/autoPlayer'
+import type { Candidate } from '../../../src/util/autoPlayer'
 import type { Game } from '../../../src/model/Game'
 import type { CellConstraint } from '../../../src/model/CellConstraint'
 

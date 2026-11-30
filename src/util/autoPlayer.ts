@@ -1,8 +1,8 @@
-import { findPlacementViolation } from '../engine/placementValidator'
-import { createGameConfig } from '../engine/config'
-import { Game } from '../engine/game'
-import type { GameEvent } from '../engine/events'
-import type { Die, Position } from '../engine/types'
+import { Game, PlacementValidator, createGameConfig } from '@model'
+import type { Die, GameEvent, Position } from '@model'
+
+/** Shared stateless validator for the legality checks. */
+const validator = new PlacementValidator()
 
 /**
  * Deterministic auto-player used by tests and the dev-only seeded demo mode
@@ -10,11 +10,20 @@ import type { Die, Position } from '../engine/types'
  * the most future options open.
  */
 
+/** One legal move: a pool die and the cell it may go to. */
 export interface Candidate {
+  /** The die. */
   die: Die
+  /** The cell. */
   target: Position
 }
 
+/**
+ * Every legal (die, cell) pair for the visible pool.
+ *
+ * @param game - A game with a pattern chosen.
+ * @returns The legal pairs, die by die, row by row.
+ */
 export function legalPairs(game: Game): Candidate[] {
   const window = game.window!
   const pairs: Candidate[] = []
@@ -23,7 +32,7 @@ export function legalPairs(game: Game): Candidate[] {
       for (let col = 0; col < game.config.gridSize; col++) {
         const target: Position = { row, col }
         if (
-          findPlacementViolation({
+          validator.findViolation({
             grid: window.dice,
             constraints: window.constraints,
             pool: [die],
@@ -39,6 +48,14 @@ export function legalPairs(game: Game): Candidate[] {
   return pairs
 }
 
+/**
+ * How many legal pairs the rest of the pool would have after `candidate` (placed and removed
+ * again on the window).
+ *
+ * @param game - The game.
+ * @param candidate - The move to try.
+ * @returns The number of legal pairs left.
+ */
 function pairsAfter(game: Game, candidate: Candidate): number {
   const window = game.window!
   window.place(candidate.die, candidate.target)
@@ -51,7 +68,7 @@ function pairsAfter(game: Game, candidate: Candidate): number {
       for (let col = 0; col < game.config.gridSize; col++) {
         const target: Position = { row, col }
         if (
-          findPlacementViolation({
+          validator.findViolation({
             grid: window.dice,
             constraints: window.constraints,
             pool: [die],
@@ -68,7 +85,13 @@ function pairsAfter(game: Game, candidate: Candidate): number {
   return count
 }
 
-/** The legal placement leaving the most future options (max-flexibility greedy). */
+/**
+ * The legal placement leaving the most future options (max-flexibility greedy). Its choice order
+ * defines the golden master.
+ *
+ * @param game - The game.
+ * @returns The best move, or `null` when none is legal.
+ */
 export function bestPair(game: Game): Candidate | null {
   const candidates = legalPairs(game)
   if (candidates.length === 0) return null
@@ -84,6 +107,12 @@ export function bestPair(game: Game): Candidate | null {
   return best
 }
 
+/**
+ * Plays the best move on the model.
+ *
+ * @param game - The game.
+ * @returns False when no move is legal.
+ */
 export function autoPlace(game: Game): boolean {
   const best = bestPair(game)
   if (best === null) return false
@@ -92,10 +121,17 @@ export function autoPlace(game: Game): boolean {
   return true
 }
 
-/** Plays a full run; returns the recorded events. Throws if the auto-player dead-ends. */
+/**
+ * Plays a full run, forfeiting a round with no legal move.
+ *
+ * @param game - A new game.
+ * @param patternId - The pattern to choose.
+ * @returns Every event the model published.
+ * @throws GameError when the model refuses a move.
+ */
 export function autoPlay(game: Game, patternId: string): GameEvent[] {
   const events: GameEvent[] = []
-  game.subscribe(events.push.bind(events))
+  game.addModelListener({ modelChanged: (event) => events.push(event) })
   game.choosePattern(patternId)
   while (game.phase !== 'gameOver') {
     if (!autoPlace(game)) {
@@ -110,6 +146,10 @@ export function autoPlay(game: Game, patternId: string): GameEvent[] {
  * (9 = finished game). Offered patterns are probed first so the chosen one can
  * actually reach the target — dead-ended rounds are forfeited (the beam still
  * scores), so every seed completes.
+ *
+ * @param seed - The seed.
+ * @param targetRound - The round to stop at (1 = a new game).
+ * @returns The game.
  */
 export function fastForward(seed: number, targetRound: number): Game {
   const config = createGameConfig(seed)
