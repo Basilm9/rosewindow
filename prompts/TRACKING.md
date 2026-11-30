@@ -76,10 +76,10 @@ Thresholds: see `00-master-context.md` section 4. Variant = the developer/branch
 | 70 | AT-09 Recast the Draft | Basil (Claude agent; manually verified by Basil 11/30) / feat/mvc-controllers | 0 | 0/0 | — | — | 31/31 + AT-09 Pass | — | — | green | inc-70-green |
 | 71 | AT-10 Interrupt and Restore | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | — | green | inc-71-green |
 | 72 | AT-11 Suspend a Run | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | — | green | inc-72-green |
-| 73 | AT-12 First-Time Tutorial | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | 0 | green | inc-73-green |
-| 74 | AT-13 Audio Control | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | 0 | green | inc-74-green |
-| 75 | AT-14 Daily Challenge | | | | | | | | | | |
-| 76 | AT-15 Challenge Another Player | | | | | | | | | | |
+| 73 | AT-12 First-Time Tutorial | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | — | green | inc-73-green |
+| 74 | AT-13 Audio Control | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | — | green | inc-74-green |
+| 75 | AT-14 Daily Challenge | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | — | green | inc-75-green |
+| 76 | AT-15 Challenge Another Player | Darren / feat/acceptance-71-78 | 0 | 0/0 | 100% (1551/1551) | 156 ✓ | 31/31 | 36 | — | green | inc-76-green |
 | 77 | AT-16 Play a Round at Phone Width | | | | | | | | | | |
 | 78 | AT-17 Accessibility | | | | | | | | | | |
 
@@ -132,3 +132,6 @@ Thresholds: see `00-master-context.md` section 4. Variant = the developer/branch
 - 72: AT-11 suspend (dry run), NFR-6.5: held die, counters, board and draft identical after an outside tap while paused (menu closes, nothing placed) and after Resume; pause sheet covers the tray (mockup 07), resumed board matches 03; covered() check is weak (scrim covers everything) — snapshot equality is the real evidence.
 - 73: AT-12 tutorial (dry run): fresh browser reaches 1/6–6/6 (steps 1–3 advance by the player's action, 4–6 by Got it / Start building); skip survives reload; seeded run shows no tutorial; Replay tutorial (F-04) restarts at 1/6 without resetting the run. Harness: optional fault field to log a known fault by its ID (H9). Notes: step-4 card overlaps the board's decorative rim by a few px (no pane covered, Pass); replayed 1/6 card still says "Pick a window to begin" mid-run (Got it shown; noted, not a fault).
 - 74: AT-13 audio (dry run): AudioContext wrapped before page load to log every tone; no sound or audio context before interaction; select / place / beam-strike use distinct frequencies; mute plays nothing; mute persists across reload (no audio context created). Tap→sound-start 1–8 ms (supporting NFR-3.7 evidence only; tap→screen update still to measure). By-ear check by Darren on 11/30: [result].
+By-ear check by Darren on 11/30: Pass — distinct sounds for select, place and beam; mute silences all; mute persists after reload.
+- 75: AT-14 daily (dry run): clocks fixed at 2026-11-19 12:00 UTC; two browsers in Pago Pago and Kiritimati (different local dates) get the same daily window (seed 654788453, Novice Rose) = model's dailyChallenge → follows the UTC date (FR-15.3); next UTC day gives a different window (seed 671418977, Tracery); daily entered only from the pause menu; finished run recorded as mode 'daily' in the profile, unfinished free run not recorded; model.ts exports dailyChallenge via ChallengeCodec.
+- 76: AT-15 challenge (dry run): share copies "I lit 186… ?challenge=RW1.3.novice-rose.56.voc27z" (query = challenge only, decodes to seed 3 / novice-rose / 186); a separate clean browser gets one locked card, Window #3, "Beat 186", same draft as a seed-3 replica, no profile carried over; a tampered link is refused by ChallengeCodec, shows the incomplete-link toast, resets the URL and starts no run. Notes: the copied-toast covers the report thumbnail's top row for 3.2 s (transient, Pass); first dry run hit an unexplained mid-run page reload (rerun passed) — suspected dev-server reload; run the official acceptance set against the production build.

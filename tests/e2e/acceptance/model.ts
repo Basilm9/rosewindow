@@ -10,7 +10,7 @@ import type { Game } from '../../../src/model/Game'
 import { createGameConfig } from '../../../src/model/GameConfig'
 import { ACHIEVEMENTS, PROFILE_STORAGE_KEY, dailyKey } from '../../../src/progression/profile'
 import { ChallengeCodec } from '../../../src/progression/ChallengeCodec'
-import type { DailyWindow } from '../../../src/progression/ChallengeCodec'
+import type { DailyWindow, FriendChallenge } from '../../../src/progression/ChallengeCodec'
 import type { CellConstraint } from '../../../src/model/CellConstraint'
 import { ScoreCalculator } from '../../../src/model/ScoreCalculator'
 import { PlacementValidator } from '../../../src/model/PlacementValidator'
@@ -20,7 +20,16 @@ import { GameError } from '../../../src/model/GameError'
 import type { PlacementViolation } from '../../../src/model/GameError'
 
 export { GameError, PROFILE_STORAGE_KEY, bestPair, dailyKey, fastForward, legalPairs }
-export type { Candidate, CellConstraint, DailyWindow, Die, DieGrid, Game, PlacementViolation }
+export type {
+  Candidate,
+  CellConstraint,
+  DailyWindow,
+  Die,
+  DieGrid,
+  FriendChallenge,
+  Game,
+  PlacementViolation,
+}
 
 /**
  * The daily window for `date` as the model derives it: the same `ChallengeCodec.daily` that the
@@ -28,6 +37,14 @@ export type { Candidate, CellConstraint, DailyWindow, Die, DieGrid, Game, Placem
  */
 export function dailyChallenge(date: Date): DailyWindow {
   return new ChallengeCodec().daily(date)
+}
+
+/**
+ * A challenge code (or a link carrying one) decoded by the same `ChallengeCodec.decode` the app
+ * runs on `?challenge=`; `null` when the codec refuses it.
+ */
+export function decodeChallenge(code: string): FriendChallenge | null {
+  return new ChallengeCodec().decode(code)
 }
 
 /** A printed demand as plain data. */
