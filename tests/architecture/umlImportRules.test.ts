@@ -215,3 +215,48 @@ export const bad = [useState, v]`,
     })
   })
 })
+
+/*
+ * The per-package split (docs/uml/<package>.md and docs/uml/README.md). Criterion: one case per
+ * part of a package page — its own class in full, a related class of another package by name
+ * only, and the package dependency drawn in the direction of the dependency (a subclass depends
+ * on its parent, a user on what it uses).
+ */
+describe('class diagrams by package', { timeout: UML_TEST_TIMEOUT_MS }, () => {
+  it('U11 a package page draws its own classes in full and a related foreign class by name', () => {
+    withProject((root, report) => {
+      write(root, 'mvc/AbstractModel.ts', 'export abstract class AbstractModel { version = 1 }')
+      write(
+        root,
+        'model/Game.ts',
+        "import { AbstractModel } from '../mvc/AbstractModel'\nexport class Game extends AbstractModel { round = 1 }",
+      )
+      generated(report)
+      const model = readFileSync(join(root, 'docs/uml/model.md'), 'utf8')
+      expect(model).toContain('    namespace model {\n        class Game {')
+      expect(model).toContain('    namespace mvc {\n        class AbstractModel\n    }')
+      expect(model).toContain('    AbstractModel <|-- Game')
+      expect(model).toContain('    class AbstractModel:::foreign')
+      const mvc = readFileSync(join(root, 'docs/uml/mvc.md'), 'utf8')
+      expect(mvc).toContain('<<abstract>>')
+      expect(mvc).toContain('    namespace model {\n        class Game\n    }')
+    })
+  })
+
+  it('U12 the package index links each page and draws a dependency toward the parent package', () => {
+    withProject((root, report) => {
+      write(root, 'mvc/AbstractModel.ts', 'export abstract class AbstractModel { version = 1 }')
+      write(
+        root,
+        'model/Game.ts',
+        "import { AbstractModel } from '../mvc/AbstractModel'\nexport class Game extends AbstractModel { round = 1 }",
+      )
+      generated(report)
+      const index = readFileSync(join(root, 'docs/uml/README.md'), 'utf8')
+      expect(index).toContain('| `mvc` | [mvc.md](mvc.md) | 0 | 1 | 0 |')
+      expect(index).toContain('| `model` | [model.md](model.md) | 1 | 0 | 0 |')
+      expect(index).toContain('    model -->|1| mvc')
+      expect(index).not.toContain('    mvc -->|1| model')
+    })
+  })
+})
