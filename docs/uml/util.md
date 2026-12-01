@@ -36,4 +36,7 @@ classDiagram
     class Candidate:::interface
     class Die:::foreign
     class Position:::foreign
+    style Candidate fill:#FFFFE8
+    style Die fill:#E8E8E8,stroke:#909090
+    style Position fill:#E8E8E8,stroke:#909090
 ```

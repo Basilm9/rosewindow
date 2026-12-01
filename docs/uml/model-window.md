@@ -110,4 +110,6 @@ classDiagram
     classDef foreign fill:#E8E8E8,stroke:#909090
     class CellConstraint:::interface
     class Die:::foreign
+    style CellConstraint fill:#FFFFE8
+    style Die fill:#E8E8E8,stroke:#909090
 ```

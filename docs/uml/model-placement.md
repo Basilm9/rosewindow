@@ -67,4 +67,9 @@ classDiagram
     class Die:::foreign
     class DieData:::foreign
     class Position:::foreign
+    style CellConstraint fill:#E8E8E8,stroke:#909090
+    style Die fill:#E8E8E8,stroke:#909090
+    style DieData fill:#E8E8E8,stroke:#909090
+    style PlacementCheck fill:#FFFFE8
+    style Position fill:#E8E8E8,stroke:#909090
 ```

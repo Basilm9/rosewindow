@@ -439,6 +439,10 @@ describe('model and controller diagrams by concern', { timeout: UML_TEST_TIMEOUT
       expect(game).toContain('    Game --> GlassWindow : has')
       expect(game).toContain('    namespace model_window {\n        class GlassWindow\n    }')
       expect(game).toContain('    class GlassWindow:::foreign')
+      expect(game).toContain('    style GlassWindow fill:#E8E8E8,stroke:#909090')
+      const core = pages.get('model-core.md') ?? ''
+      expect(core).toContain('    style DieData fill:#FFFFE8')
+      expect(core).toContain('    style Position fill:#FFFFE8')
       // An association is drawn on the page of the holder only.
       expect(game).not.toContain('C --> Game')
       expect(game).not.toContain('class SeededRandom')
@@ -487,7 +491,45 @@ describe('model and controller diagrams by concern', { timeout: UML_TEST_TIMEOUT
         expect(line).not.toContain("'background'")
         expect(line).not.toContain('#404040')
       }
-      // The whole diagram keeps its own init line.
+      // Mermaid 11 ignores `class X:::name` inside a namespace, so every styled class of a split
+      // page — each grey name-only box included — also has a `style` line in the same colours,
+      // after the classDefs and sorted by class id.
+      const STYLE: Record<string, string> = {
+        abstract: 'fill:#F3E9D8',
+        interface: 'fill:#FFFFE8',
+        foreign: 'fill:#E8E8E8,stroke:#909090',
+      }
+      let greyBoxes = 0
+      for (const [name, text] of first) {
+        if (!text.includes('classDiagram')) continue
+        const lines = text.split('\n')
+        const styles = lines.filter((line) => line.startsWith('    style '))
+        const nameOnly = lines
+          .map((line) => /^ {8}class (\w+)(?:\["[^"]*"\])?$/.exec(line)?.[1])
+          .filter((id): id is string => id !== undefined)
+        greyBoxes += nameOnly.length
+        for (const id of nameOnly) {
+          expect(styles, `${name} ${id}`).toContain(`    style ${id} ${STYLE.foreign}`)
+        }
+        const assigned = lines
+          .map((line) => /^ {4}class (\w+):::(\w+)$/.exec(line))
+          .filter((match): match is RegExpExecArray => match !== null)
+        expect(assigned.filter(([, , kind]) => kind === 'foreign')).toHaveLength(nameOnly.length)
+        expect(styles, name).toEqual(
+          assigned
+            .map(([, id, kind]) => `    style ${id} ${STYLE[kind ?? '']}`)
+            .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
+        )
+        const lastClassDef = lines.reduce(
+          (last, line, at) => (line.startsWith('    classDef ') ? at : last),
+          -1,
+        )
+        const firstStyle = lines.findIndex((line) => line.startsWith('    style '))
+        if (firstStyle !== -1) expect(firstStyle, name).toBeGreaterThan(lastClassDef)
+      }
+      expect(greyBoxes).toBeGreaterThan(0)
+      // The whole diagram keeps its own init line and no style lines.
+      expect(whole).not.toContain('    style ')
       expect(whole).not.toContain('clusterBkg')
       expect(whole).not.toContain('themeCSS')
       expect(whole).toContain("'lineColor':'#404040'")

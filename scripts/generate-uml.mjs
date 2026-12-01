@@ -629,6 +629,12 @@ const PAGE_THEME = {
 const PAGE_INIT_LINE = `%%{init: {'theme':'base','themeVariables':{${Object.entries(PAGE_THEME)
   .map(([key, value]) => `'${key}':${typeof value === 'string' ? `'${value}'` : value}`)
   .join(',')}}}}%%`
+/** Fills of the styled classes on the split pages, by classDef name, in classDef order. */
+const PAGE_CLASS_STYLES = {
+  abstract: 'fill:#F3E9D8',
+  interface: 'fill:#FFFFE8',
+  foreign: 'fill:#E8E8E8,stroke:#909090',
+}
 const byId = new Map(entries.map((entry) => [entry.id, entry]))
 const EDGE = /^\s+(\S+) (<\|--|<\|\.\.|-->|\.\.>) (\S+)/
 const writeIfChanged = (path, text) => {
@@ -699,10 +705,15 @@ function splitDiagram(page, frame, isOwn, frameOf) {
       .get(group)
       .push(end.id === end.name ? `class ${end.id}` : `class ${end.id}["${end.name}"]`)
   }
-  const ownStyles = own
+  const ownStyled = own
     .filter(({ entry }) => entry.kind !== 'class')
-    .map(({ entry }) => `    class ${entry.id}:::${entry.kind}`)
-  const foreignStyles = [...foreign.keys()].sort().map((id) => `    class ${id}:::foreign`)
+    .map(({ entry }) => [entry.id, entry.kind])
+  const foreignStyled = [...foreign.keys()].sort().map((id) => [id, 'foreign'])
+  // Mermaid 11 does not apply `class X:::name` to a class inside a namespace, so each styled
+  // class also gets an explicit `style` line in the same colours, sorted by id.
+  const styleLines = [...ownStyled, ...foreignStyled]
+    .sort(([a], [b]) => compare(a, b))
+    .map(([id, name]) => `    style ${id} ${PAGE_CLASS_STYLES[name]}`)
   return [
     '```mermaid',
     PAGE_INIT_LINE,
@@ -717,11 +728,10 @@ function splitDiagram(page, frame, isOwn, frameOf) {
     '',
     ...pageEdges.map(({ text }) => text),
     '',
-    '    classDef abstract fill:#F3E9D8',
-    '    classDef interface fill:#FFFFE8',
-    '    classDef foreign fill:#E8E8E8,stroke:#909090',
-    ...ownStyles,
-    ...foreignStyles,
+    ...Object.entries(PAGE_CLASS_STYLES).map(([name, css]) => `    classDef ${name} ${css}`),
+    ...ownStyled.map(([id, name]) => `    class ${id}:::${name}`),
+    ...foreignStyled.map(([id, name]) => `    class ${id}:::${name}`),
+    ...styleLines,
     '```',
   ]
 }

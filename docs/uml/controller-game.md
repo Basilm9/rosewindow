@@ -149,4 +149,18 @@ classDiagram
     class Game:::foreign
     class Position:::foreign
     class ScoreReport:::foreign
+    style AbstractController fill:#E8E8E8,stroke:#909090
+    style CellConstraint fill:#E8E8E8,stroke:#909090
+    style Die fill:#E8E8E8,stroke:#909090
+    style DieData fill:#E8E8E8,stroke:#909090
+    style Feedback fill:#E8E8E8,stroke:#909090
+    style Game fill:#E8E8E8,stroke:#909090
+    style GameControllerOptions fill:#FFFFE8
+    style GameFeedback fill:#FFFFE8
+    style GameStatechartContext fill:#FFFFE8
+    style GameStatechartInput fill:#FFFFE8
+    style PlacementRejection fill:#FFFFE8
+    style Position fill:#E8E8E8,stroke:#909090
+    style ScoreReport fill:#E8E8E8,stroke:#909090
+    style StateValueHolder fill:#FFFFE8
 ```

@@ -48,4 +48,5 @@ classDiagram
     classDef interface fill:#FFFFE8
     classDef foreign fill:#E8E8E8,stroke:#909090
     class Die:::foreign
+    style Die fill:#E8E8E8,stroke:#909090
 ```

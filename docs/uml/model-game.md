@@ -150,4 +150,24 @@ classDiagram
     class ScoreCalculator:::foreign
     class ScoreReport:::foreign
     class WindowPattern:::foreign
+    style AbstractModel fill:#E8E8E8,stroke:#909090
+    style BeamTracedEvent fill:#E8E8E8,stroke:#909090
+    style BeamTracer fill:#E8E8E8,stroke:#909090
+    style DealtObjectives fill:#E8E8E8,stroke:#909090
+    style DiceBag fill:#E8E8E8,stroke:#909090
+    style Die fill:#E8E8E8,stroke:#909090
+    style DiePlacedEvent fill:#E8E8E8,stroke:#909090
+    style DraftPool fill:#E8E8E8,stroke:#909090
+    style DraftPoolRefreshedEvent fill:#E8E8E8,stroke:#909090
+    style EntryPoint fill:#E8E8E8,stroke:#909090
+    style GameConfig fill:#E8E8E8,stroke:#909090
+    style GameOverEvent fill:#E8E8E8,stroke:#909090
+    style GlassWindow fill:#E8E8E8,stroke:#909090
+    style PlacementRejectedEvent fill:#E8E8E8,stroke:#909090
+    style PlacementValidator fill:#E8E8E8,stroke:#909090
+    style RoundForfeitedEvent fill:#E8E8E8,stroke:#909090
+    style RoundScoredEvent fill:#E8E8E8,stroke:#909090
+    style ScoreCalculator fill:#E8E8E8,stroke:#909090
+    style ScoreReport fill:#E8E8E8,stroke:#909090
+    style WindowPattern fill:#E8E8E8,stroke:#909090
 ```

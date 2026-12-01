@@ -181,4 +181,19 @@ classDiagram
     class BeamSegment:::foreign
     class DieData:::foreign
     class Game:::foreign
+    style AbstractController fill:#E8E8E8,stroke:#909090
+    style BeamAnimationControllerOptions fill:#FFFFE8
+    style BeamPath fill:#E8E8E8,stroke:#909090
+    style BeamPlaybackListener fill:#FFFFE8
+    style BeamPlaybackState fill:#FFFFE8
+    style BeamRun fill:#FFFFE8
+    style BeamSegment fill:#E8E8E8,stroke:#909090
+    style BeamStatechartContext fill:#FFFFE8
+    style BeamStatechartInput fill:#FFFFE8
+    style BeamStep fill:#FFFFE8
+    style DieData fill:#E8E8E8,stroke:#909090
+    style Game fill:#E8E8E8,stroke:#909090
+    style PlayablePath fill:#FFFFE8
+    style PlayableSegment fill:#FFFFE8
+    style Scheduler fill:#FFFFE8
 ```

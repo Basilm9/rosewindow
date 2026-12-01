@@ -174,4 +174,18 @@ classDiagram
     class ModelEvent:::foreign
     class Position:::foreign
     class ScoreReport:::foreign
+    style BeamPath fill:#E8E8E8,stroke:#909090
+    style BeamTracedEventData fill:#FFFFE8
+    style CellConstraint fill:#E8E8E8,stroke:#909090
+    style Die fill:#E8E8E8,stroke:#909090
+    style DiePlacedEventData fill:#FFFFE8
+    style DraftPoolRefreshedEventData fill:#FFFFE8
+    style GameOverEventData fill:#FFFFE8
+    style LegacyBeamPathData fill:#E8E8E8,stroke:#909090
+    style ModelEvent fill:#E8E8E8,stroke:#909090
+    style PlacementRejectedEventData fill:#FFFFE8
+    style Position fill:#E8E8E8,stroke:#909090
+    style RoundForfeitedEventData fill:#FFFFE8
+    style RoundScoredEventData fill:#FFFFE8
+    style ScoreReport fill:#E8E8E8,stroke:#909090
 ```

@@ -112,4 +112,10 @@ classDiagram
     class DealtObjectives:::interface
     class Die:::foreign
     class TierThresholds:::foreign
+    style DealtObjectives fill:#FFFFE8
+    style Die fill:#E8E8E8,stroke:#909090
+    style Objective fill:#FFFFE8
+    style ScoreInput fill:#FFFFE8
+    style ScoreLine fill:#FFFFE8
+    style TierThresholds fill:#E8E8E8,stroke:#909090
 ```

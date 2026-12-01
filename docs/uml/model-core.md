@@ -118,4 +118,8 @@ classDiagram
     class TierThresholds:::interface
     class Position:::interface
     class CellConstraint:::foreign
+    style CellConstraint fill:#E8E8E8,stroke:#909090
+    style DieData fill:#FFFFE8
+    style Position fill:#FFFFE8
+    style TierThresholds fill:#FFFFE8
 ```

@@ -236,4 +236,19 @@ classDiagram
     class ProfileData:::interface
     class RunResult:::interface
     class StorageLike:::interface
+    style ChallengeInput fill:#FFFFE8
+    style DailyClaim fill:#FFFFE8
+    style DailyProgress fill:#FFFFE8
+    style DailyQuest fill:#FFFFE8
+    style DailyWindow fill:#FFFFE8
+    style FriendChallenge fill:#FFFFE8
+    style LevelProgress fill:#FFFFE8
+    style PalettePurchase fill:#FFFFE8
+    style ProfileData fill:#FFFFE8
+    style RecordOutcome fill:#FFFFE8
+    style ReplayableRun fill:#FFFFE8
+    style RunResult fill:#FFFFE8
+    style RunSession fill:#FFFFE8
+    style StorageLike fill:#FFFFE8
+    style TypedEvent fill:#FFFFE8
 ```

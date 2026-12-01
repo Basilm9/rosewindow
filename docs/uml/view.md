@@ -82,4 +82,13 @@ classDiagram
     class GameController:::foreign
     class LegacyBeamPathData:::foreign
     class Position:::foreign
+    style BeamAnimationController fill:#E8E8E8,stroke:#909090
+    style CellConstraint fill:#E8E8E8,stroke:#909090
+    style GameController fill:#E8E8E8,stroke:#909090
+    style GlassBoardProps fill:#FFFFE8
+    style LegacyBeamPathData fill:#E8E8E8,stroke:#909090
+    style Position fill:#E8E8E8,stroke:#909090
+    style RunControllers fill:#FFFFE8
+    style Tutorial fill:#FFFFE8
+    style TutorialStep fill:#FFFFE8
 ```

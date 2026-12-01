@@ -102,4 +102,10 @@ classDiagram
     class Die:::foreign
     class Direction:::foreign
     class Position:::foreign
+    style Die fill:#E8E8E8,stroke:#909090
+    style Direction fill:#E8E8E8,stroke:#909090
+    style EntryPointData fill:#FFFFE8
+    style LegacyBeamPathData fill:#FFFFE8
+    style LegacyBeamSegmentData fill:#FFFFE8
+    style Position fill:#E8E8E8,stroke:#909090
 ```

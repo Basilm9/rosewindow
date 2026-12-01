@@ -113,4 +113,21 @@ classDiagram
     class PlacementRejectedEvent:::foreign
     class RoundForfeitedEvent:::foreign
     class RoundScoredEvent:::foreign
+    style AbstractController fill:#F3E9D8
+    style AbstractModel fill:#F3E9D8
+    style BeamAnimationController fill:#E8E8E8,stroke:#909090
+    style BeamTracedEvent fill:#E8E8E8,stroke:#909090
+    style DiePlacedEvent fill:#E8E8E8,stroke:#909090
+    style DraftPoolRefreshedEvent fill:#E8E8E8,stroke:#909090
+    style Feedback fill:#FFFFE8
+    style Game fill:#E8E8E8,stroke:#909090
+    style GameController fill:#E8E8E8,stroke:#909090
+    style GameFeedback fill:#E8E8E8,stroke:#909090
+    style GameOverEvent fill:#E8E8E8,stroke:#909090
+    style ModelEvent fill:#F3E9D8
+    style ModelListener fill:#FFFFE8
+    style PlacementRejectedEvent fill:#E8E8E8,stroke:#909090
+    style RoundForfeitedEvent fill:#E8E8E8,stroke:#909090
+    style RoundScoredEvent fill:#E8E8E8,stroke:#909090
+    style View fill:#FFFFE8
 ```
