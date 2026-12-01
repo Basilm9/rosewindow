@@ -594,12 +594,13 @@ const directionOf = (page) => PAGE_DIRECTION[page] ?? 'TB'
 /**
  * Theme of the split pages. Besides the Visual Paradigm colours of the whole diagram it sets every
  * colour Mermaid would otherwise derive from `primaryColor` (namespace frames came out lavender,
- * edge labels and text followed the viewer's theme), so the pages look the same on GitHub in
- * light and dark mode.
+ * edge labels and text followed the viewer's theme). The diagram has no background of its own and
+ * sits on the viewer's page (GitHub white or #0d1117): namespace frames are transparent, and
+ * everything drawn directly on the page (frame titles, free text, edges) is a mid grey readable on
+ * both, while text inside the yellow class boxes stays black.
  */
 const PAGE_THEME = {
   darkMode: false,
-  background: '#FFFFFF',
   fontFamily: 'Arial',
   fontSize: '12px',
   primaryColor: '#FFFFC0',
@@ -615,21 +616,19 @@ const PAGE_THEME = {
   nodeBorder: '#A0522D',
   nodeTextColor: '#000000',
   classText: '#000000',
-  textColor: '#000000',
-  titleColor: '#000000',
-  // Mid grey: edges between frames are drawn on the page background, so they must stay visible
-  // on GitHub's white (light) and #0d1117 (dark) pages alike.
+  // Mid grey: frame titles, free text and edges are drawn on the page background, so they must
+  // stay visible on GitHub's white (light) and #0d1117 (dark) pages alike.
+  textColor: '#8C8C8C',
+  titleColor: '#8C8C8C',
   lineColor: '#8C8C8C',
   arrowheadColor: '#8C8C8C',
   edgeLabelBackground: '#FFFFFF',
-  clusterBkg: '#FFFFFF',
-  clusterBorder: '#808080',
+  clusterBkg: 'transparent',
+  clusterBorder: '#8C8C8C',
 }
-/** Paints the diagram itself white, so it reads as one card where the renderer honours it. */
-const PAGE_THEME_CSS = 'svg { background-color: #FFFFFF; }'
 const PAGE_INIT_LINE = `%%{init: {'theme':'base','themeVariables':{${Object.entries(PAGE_THEME)
   .map(([key, value]) => `'${key}':${typeof value === 'string' ? `'${value}'` : value}`)
-  .join(',')}},'themeCSS':'${PAGE_THEME_CSS}'}}%%`
+  .join(',')}}}}%%`
 const byId = new Map(entries.map((entry) => [entry.id, entry]))
 const EDGE = /^\s+(\S+) (<\|--|<\|\.\.|-->|\.\.>) (\S+)/
 const writeIfChanged = (path, text) => {

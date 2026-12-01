@@ -10,7 +10,7 @@ Grey boxes belong to other concerns or packages and are shown by name only; thei
 are on their own page. [The `model` package](model.md) · [All packages](README.md).
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'darkMode':false,'background':'#FFFFFF','fontFamily':'Arial','fontSize':'12px','primaryColor':'#FFFFC0','primaryBorderColor':'#A0522D','primaryTextColor':'#000000','secondaryColor':'#F3E9D8','secondaryBorderColor':'#A0522D','secondaryTextColor':'#000000','tertiaryColor':'#FFFFFF','tertiaryBorderColor':'#808080','tertiaryTextColor':'#000000','mainBkg':'#FFFFC0','nodeBorder':'#A0522D','nodeTextColor':'#000000','classText':'#000000','textColor':'#000000','titleColor':'#000000','lineColor':'#8C8C8C','arrowheadColor':'#8C8C8C','edgeLabelBackground':'#FFFFFF','clusterBkg':'#FFFFFF','clusterBorder':'#808080'},'themeCSS':'svg { background-color: #FFFFFF; }'}}%%
+%%{init: {'theme':'base','themeVariables':{'darkMode':false,'fontFamily':'Arial','fontSize':'12px','primaryColor':'#FFFFC0','primaryBorderColor':'#A0522D','primaryTextColor':'#000000','secondaryColor':'#F3E9D8','secondaryBorderColor':'#A0522D','secondaryTextColor':'#000000','tertiaryColor':'#FFFFFF','tertiaryBorderColor':'#808080','tertiaryTextColor':'#000000','mainBkg':'#FFFFC0','nodeBorder':'#A0522D','nodeTextColor':'#000000','classText':'#000000','textColor':'#8C8C8C','titleColor':'#8C8C8C','lineColor':'#8C8C8C','arrowheadColor':'#8C8C8C','edgeLabelBackground':'#FFFFFF','clusterBkg':'transparent','clusterBorder':'#8C8C8C'}}}%%
 classDiagram
     direction TB
 
