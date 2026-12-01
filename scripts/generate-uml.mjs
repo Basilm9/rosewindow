@@ -73,6 +73,83 @@ entries.sort(
     compare(a.path, b.path) ||
     compare(a.name, b.name),
 )
+/**
+ * The `model` package split by concern: docs/uml/model-<concern>.md per concern, in this order.
+ * Ordered file → concern table, with files relative to `src/model/`. Every model file that
+ * declares an exported class or interface must be listed, so a new type is given a page on purpose;
+ * a file without such types (the `index.ts` barrel, helper functions) cannot appear on a page and
+ * may stay out.
+ */
+const MODEL_CONCERNS = [
+  ['Die.ts', 'core'],
+  ['Direction.ts', 'core'],
+  ['Position.ts', 'core'],
+  ['GameConfig.ts', 'core'],
+  ['SeededRandom.ts', 'core'],
+  ['GameError.ts', 'core'],
+  ['WindowPattern.ts', 'window'],
+  ['CellConstraint.ts', 'window'],
+  ['WindowCell.ts', 'window'],
+  ['GlassWindow.ts', 'window'],
+  ['DiceBag.ts', 'draft'],
+  ['DraftPool.ts', 'draft'],
+  ['PlacementValidator.ts', 'placement'],
+  ['EntryPoint.ts', 'beam'],
+  ['BeamSegment.ts', 'beam'],
+  ['BeamPath.ts', 'beam'],
+  ['BeamTracer.ts', 'beam'],
+  ['Refraction.ts', 'beam'],
+  ['Objective.ts', 'scoring'],
+  ['PublicObjective.ts', 'scoring'],
+  ['PrivateObjective.ts', 'scoring'],
+  ['objectiveDeal.ts', 'scoring'],
+  ['ScoreReport.ts', 'scoring'],
+  ['ScoreCalculator.ts', 'scoring'],
+  ['events.ts', 'events'],
+  ['Game.ts', 'game'],
+]
+/**
+ * The `controller` package split by concern, by the same rules as `MODEL_CONCERNS` (files relative
+ * to `src/controller/`): each file goes to the controller whose types it declares. The `index.ts`
+ * barrel declares no type.
+ */
+const CONTROLLER_CONCERNS = [
+  ['GameController.ts', 'game'],
+  ['gameStatechart.ts', 'game'],
+  ['BeamAnimationController.ts', 'beam'],
+  ['beamStatechart.ts', 'beam'],
+]
+/**
+ * The packages drawn by concern: docs/uml/<package>-<concern>.md per concern, with
+ * docs/uml/<package>.md as their index. `table` names the constant for the error message.
+ */
+const SPLITS = [
+  { name: 'model', table: 'MODEL_CONCERNS', files: MODEL_CONCERNS },
+  { name: 'controller', table: 'CONTROLLER_CONCERNS', files: CONTROLLER_CONCERNS },
+].map((split) => ({
+  ...split,
+  concernOfFile: new Map(split.files),
+  concerns: [...new Set(split.files.map(([, concern]) => concern))],
+}))
+const splitOf = (name) => SPLITS.find((split) => split.name === name)
+const unassigned = new Map()
+for (const entry of entries) {
+  const split = splitOf(entry.package)
+  if (!split) continue
+  entry.concern = split.concernOfFile.get(entry.path.slice(`src/${split.name}/`.length))
+  if (entry.concern) continue
+  if (!unassigned.has(entry.path)) unassigned.set(entry.path, { split, names: [] })
+  unassigned.get(entry.path).names.push(entry.name)
+}
+if (unassigned.size > 0) {
+  for (const [path, { split, names }] of unassigned) {
+    console.error(
+      `UML: ${path} (${names.join(', ')}) has no concern. Add it to ${split.table} in scripts/generate-uml.mjs (one of: ${split.concerns.join(', ')}).`,
+    )
+  }
+  process.exit(1)
+}
+
 const usedIds = new Set()
 for (const entry of entries) {
   const baseId = entry.name.replace(/[^a-zA-Z0-9_]/g, '_')
@@ -309,7 +386,9 @@ const isReactBridge = (path) => projectPath(path).startsWith('src/mvc/react/')
 // prompt 59 deletes it. While any such folder exists, it is exempt, the code that predates
 // the rebuild (view, progression) may keep importing it, and views may keep their old
 // progression values; those imports are counted, not reported. New packages never may.
-const legacyFolders = new Set(paths.map(packageOf).filter((name) => name && !PACKAGES.includes(name)))
+const legacyFolders = new Set(
+  paths.map(packageOf).filter((name) => name && !PACKAGES.includes(name)),
+)
 const PREDATES_REBUILD = new Set(['view', 'progression'])
 let legacyImports = 0
 const violations = []
@@ -356,7 +435,11 @@ for (const path of paths) {
   if (!PACKAGES.includes(from)) continue
   const source = program.getSourceFile(path)
   const report = (node, what) =>
-    violations.push({ path: projectPath(path), line: lineOf(source, node), what: `${from} → ${what}` })
+    violations.push({
+      path: projectPath(path),
+      line: lineOf(source, node),
+      what: `${from} → ${what}`,
+    })
 
   const checkImport = (node, specifier) => {
     const name = specifier.text
@@ -420,9 +503,7 @@ for (const path of paths) {
   }
   walk(source)
 }
-violations.sort(
-  (a, b) => compare(a.path, b.path) || a.line - b.line || compare(a.what, b.what),
-)
+violations.sort((a, b) => compare(a.path, b.path) || a.line - b.line || compare(a.what, b.what))
 const violationLines = violations.map(({ path, line, what }) => `- ${path}:${line} ${what}`)
 
 const kindCount = (kind) => entries.filter((entry) => entry.kind === kind).length
@@ -497,74 +578,140 @@ if (!existsSync(output) || readFileSync(output, 'utf8') !== markdown) {
   writeFileSync(output, markdown)
 }
 
-// One diagram per package (docs/uml/<package>.md) and an index with the package dependencies
-// (docs/uml/README.md). A package's own types are drawn in full; a type of another package that
-// one of them relates to is drawn as a name-only box in its own frame, so every edge of the
-// package is shown. Written only when the content changed.
-const INIT_LINE =
-  "%%{init: {'theme':'base','themeVariables':{'primaryColor':'#FFFFC0','primaryBorderColor':'#A0522D','primaryTextColor':'#000000','lineColor':'#404040','fontFamily':'Arial','fontSize':'12px'}}}%%"
+// The split diagrams, all under docs/uml/: one page per package (<package>.md), except that the
+// packages of SPLITS are split by concern (<package>-<concern>.md) with <package>.md as their
+// index, and the package index README.md. A page draws its own types in full and only the
+// structural edges that touch them; a type of another package or concern at the other end is a
+// grey name-only box in its own frame. Written only when the content changed, with LF line endings.
+
+/**
+ * Layout direction of a split page, by page name; every other page is top to bottom. These pages
+ * have few edges between many boxes, which Mermaid otherwise lays out as one very wide row.
+ */
+const PAGE_DIRECTION = { 'model-events': 'LR', 'model-game': 'LR', mvc: 'LR' }
+const directionOf = (page) => PAGE_DIRECTION[page] ?? 'TB'
+
+/**
+ * Theme of the split pages. Besides the Visual Paradigm colours of the whole diagram it sets every
+ * colour Mermaid would otherwise derive from `primaryColor` (namespace frames came out lavender,
+ * edge labels and text followed the viewer's theme), so the pages look the same on GitHub in
+ * light and dark mode.
+ */
+const PAGE_THEME = {
+  darkMode: false,
+  background: '#FFFFFF',
+  fontFamily: 'Arial',
+  fontSize: '12px',
+  primaryColor: '#FFFFC0',
+  primaryBorderColor: '#A0522D',
+  primaryTextColor: '#000000',
+  secondaryColor: '#F3E9D8',
+  secondaryBorderColor: '#A0522D',
+  secondaryTextColor: '#000000',
+  tertiaryColor: '#FFFFFF',
+  tertiaryBorderColor: '#808080',
+  tertiaryTextColor: '#000000',
+  mainBkg: '#FFFFC0',
+  nodeBorder: '#A0522D',
+  nodeTextColor: '#000000',
+  classText: '#000000',
+  textColor: '#000000',
+  titleColor: '#000000',
+  lineColor: '#404040',
+  edgeLabelBackground: '#FFFFFF',
+  clusterBkg: '#FFFFFF',
+  clusterBorder: '#808080',
+}
+const PAGE_INIT_LINE = `%%{init: {'theme':'base','themeVariables':{${Object.entries(PAGE_THEME)
+  .map(([key, value]) => `'${key}':${typeof value === 'string' ? `'${value}'` : value}`)
+  .join(',')}}}}%%`
 const byId = new Map(entries.map((entry) => [entry.id, entry]))
 const EDGE = /^\s+(\S+) (<\|--|<\|\.\.|-->|\.\.>) (\S+)/
-const edgeEnds = (edge) => {
-  const match = EDGE.exec(edge)
-  return match ? [byId.get(match[1]), byId.get(match[3])] : [undefined, undefined]
-}
 const writeIfChanged = (path, text) => {
   if (existsSync(path) && readFileSync(path, 'utf8') === text) return
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, text)
 }
-const sortedEdges = [...edges].sort()
+const allEdges = [...edges].sort().map((text) => {
+  const [, first, arrow, second] = EDGE.exec(text)
+  return { text, arrow, ends: [byId.get(first), byId.get(second)] }
+})
+// Generalization, realization and association. The plain `uses` dependencies (`..>`) are left
+// to the whole diagram: they made the split pages unreadable (hundreds of edges for `model`).
+const STRUCTURAL = new Set(['<|--', '<|..', '-->'])
+const structuralEdges = allEdges.filter((edge) => STRUCTURAL.has(edge.arrow))
 const packageNames = PACKAGES.filter((name) => entries.some((entry) => entry.package === name))
-const counts = (name) => {
-  const own = entries.filter((entry) => entry.package === name)
-  return {
-    classes: own.filter((entry) => entry.kind === 'class').length,
-    abstract: own.filter((entry) => entry.kind === 'abstract').length,
-    interfaces: own.filter((entry) => entry.kind === 'interface').length,
-  }
-}
-for (const name of packageNames) {
-  const own = entries.map((entry, index) => ({ entry, box: boxes[index] })).filter(({ entry }) => entry.package === name)
-  const packageEdges = sortedEdges.filter((edge) => edgeEnds(edge).some((end) => end?.package === name))
+const ofPackage = (name) => entries.filter((entry) => entry.package === name)
+const ofConcern = (split, concern) =>
+  entries.filter((entry) => entry.package === split.name && entry.concern === concern)
+/** The concerns of a split package that have at least one type, in table order. */
+const concernNames = (split) =>
+  split.concerns.filter((concern) => ofConcern(split, concern).length > 0)
+const concernRank = (entry) => splitOf(entry.package)?.concerns.indexOf(entry.concern) ?? -1
+/** The frame of a type on a concern page: its concern inside a split package, else its package. */
+const concernFrame = (entry) =>
+  entry.concern ? `${entry.package}_${entry.concern}` : (entry.package ?? 'src')
+const counts = (own) => ({
+  classes: own.filter((entry) => entry.kind === 'class').length,
+  abstract: own.filter((entry) => entry.kind === 'abstract').length,
+  interfaces: own.filter((entry) => entry.kind === 'interface').length,
+})
+const existing = new Set(paths.map(projectPath))
+const concernFiles = (split, concern) =>
+  split.files
+    .filter(([file, owner]) => owner === concern && existing.has(`src/${split.name}/${file}`))
+    .map(([file]) => file)
+
+/**
+ * The Mermaid block of one split page: the types `isOwn` accepts in full inside `frame`, their
+ * structural edges, and each other end of such an edge as a grey name-only box in the frame
+ * `frameOf` gives it. Generalization and realization are drawn in both directions (parents and
+ * children); an association only on the page of the type that holds the field, so a hub such as
+ * `Position` does not pull every holder of the project onto its page. Every structural edge of
+ * the whole diagram is still on at least one page.
+ */
+function splitDiagram(page, frame, isOwn, frameOf) {
+  const own = entries
+    .map((entry, index) => ({ entry, box: boxes[index] }))
+    .filter(({ entry }) => isOwn(entry))
+  const pageEdges = structuralEdges.filter(({ arrow, ends }) =>
+    arrow === '-->' ? isOwn(ends[0]) : ends.some(isOwn),
+  )
   const foreign = new Map()
-  for (const edge of packageEdges) {
-    for (const end of edgeEnds(edge)) {
-      if (end && end.package !== name) foreign.set(end.id, end)
-    }
+  for (const { ends } of pageEdges) {
+    for (const end of ends) if (!isOwn(end)) foreign.set(end.id, end)
   }
   const foreignGroups = new Map()
-  for (const end of [...foreign.values()].sort((a, b) => packageRank(a.package) - packageRank(b.package) || compare(a.name, b.name))) {
-    const group = end.package ?? 'src'
+  const sortedForeign = [...foreign.values()].sort(
+    (a, b) =>
+      packageRank(a.package) - packageRank(b.package) ||
+      concernRank(a) - concernRank(b) ||
+      compare(a.name, b.name),
+  )
+  for (const end of sortedForeign) {
+    const group = frameOf(end)
     if (!foreignGroups.has(group)) foreignGroups.set(group, [])
-    foreignGroups.get(group).push(end.id === end.name ? `class ${end.id}` : `class ${end.id}["${end.name}"]`)
+    foreignGroups
+      .get(group)
+      .push(end.id === end.name ? `class ${end.id}` : `class ${end.id}["${end.name}"]`)
   }
   const ownStyles = own
     .filter(({ entry }) => entry.kind !== 'class')
     .map(({ entry }) => `    class ${entry.id}:::${entry.kind}`)
   const foreignStyles = [...foreign.keys()].sort().map((id) => `    class ${id}:::foreign`)
-  const { classes: c, abstract: a, interfaces: i } = counts(name)
-  const page = [
-    `# Rose Window — UML class diagram: \`${name}\` package`,
-    '',
-    '<!-- Generated by scripts/generate-uml.mjs. Do not edit this file by hand. -->',
-    '',
-    `The \`src/${name}\` package: **${c} concrete classes**, ${a} abstract and ${i} interface types.`,
-    'Grey boxes belong to other packages and are shown by name only, so every relationship of',
-    'this package is visible; their full boxes are in their own package diagram.',
-    `[All packages](README.md) · [the whole diagram](../uml-class-diagram.md) (notation explained there).`,
-    '',
+  return [
     '```mermaid',
-    INIT_LINE,
+    PAGE_INIT_LINE,
     'classDiagram',
-    '    direction TB',
+    `    direction ${directionOf(page)}`,
     '',
-    `    namespace ${name} {\n${indent(own.map(({ box }) => box).join('\n\n'), 8)}\n    }`,
+    `    namespace ${frame} {\n${indent(own.map(({ box }) => box).join('\n\n'), 8)}\n    }`,
     ...[...foreignGroups.entries()].map(
-      ([group, lines]) => `\n    namespace ${group} {\n${lines.map((line) => `        ${line}`).join('\n')}\n    }`,
+      ([group, lines]) =>
+        `\n    namespace ${group} {\n${lines.map((line) => `        ${line}`).join('\n')}\n    }`,
     ),
     '',
-    ...packageEdges,
+    ...pageEdges.map(({ text }) => text),
     '',
     '    classDef abstract fill:#F3E9D8',
     '    classDef interface fill:#FFFFE8',
@@ -572,49 +719,163 @@ for (const name of packageNames) {
     ...ownStyles,
     ...foreignStyles,
     '```',
+  ]
+}
+
+const GENERATED = '<!-- Generated by scripts/generate-uml.mjs. Do not edit this file by hand. -->'
+const EDGE_NOTE = [
+  'Only generalization, realization and association (`has`) edges are drawn; the plain',
+  '`uses` dependencies are in the [whole diagram](../uml-class-diagram.md), which also explains',
+  'the notation.',
+]
+const typeSummary = ({ classes: c, abstract: a, interfaces: i }) =>
+  `**${c} concrete classes**, ${a} abstract and ${i} interface types`
+
+for (const name of packageNames.filter((name) => !splitOf(name))) {
+  const page = [
+    `# Rose Window — UML class diagram: \`${name}\` package`,
+    '',
+    GENERATED,
+    '',
+    `The \`src/${name}\` package: ${typeSummary(counts(ofPackage(name)))}.`,
+    ...EDGE_NOTE,
+    'Grey boxes belong to other packages and are shown by name only; their full boxes are on',
+    'their own page. [All packages](README.md).',
+    '',
+    ...splitDiagram(
+      name,
+      name,
+      (entry) => entry.package === name,
+      (entry) => entry.package ?? 'src',
+    ),
     '',
   ].join('\n')
   writeIfChanged(resolve(root, `docs/uml/${name}.md`), page)
 }
-// Package dependencies: package A uses package B when a type of A relates to a type of B.
-const packageUses = new Map()
-for (const edge of sortedEdges) {
-  // `Parent <|-- Child` and `Interface <|.. Class` are written parent first: the child depends.
-  const inherits = /<\|(--|\.\.)/.test(edge)
-  const [first, second] = edgeEnds(edge)
-  const [from, to] = inherits ? [second, first] : [first, second]
-  if (!from?.package || !to?.package || from.package === to.package) continue
-  const key = `${from.package} ${to.package}`
-  packageUses.set(key, (packageUses.get(key) ?? 0) + 1)
+
+const splits = SPLITS.filter((split) => packageNames.includes(split.name))
+for (const split of splits) {
+  const name = split.name
+  for (const concern of concernNames(split)) {
+    const files = concernFiles(split, concern).map((file) => `\`${file}\``)
+    const page = [
+      `# Rose Window — UML class diagram: \`${name}\` package, ${concern}`,
+      '',
+      GENERATED,
+      '',
+      `The ${concern} concern of \`src/${name}\` (${files.join(', ')}): ${typeSummary(counts(ofConcern(split, concern)))}.`,
+      ...EDGE_NOTE,
+      'Grey boxes belong to other concerns or packages and are shown by name only; their full boxes',
+      `are on their own page. [The \`${name}\` package](${name}.md) · [All packages](README.md).`,
+      '',
+      ...splitDiagram(
+        `${name}-${concern}`,
+        `${name}_${concern}`,
+        (entry) => entry.package === name && entry.concern === concern,
+        concernFrame,
+      ),
+      '',
+    ].join('\n')
+    writeIfChanged(resolve(root, `docs/uml/${name}-${concern}.md`), page)
+  }
 }
+
+/**
+ * Group dependencies over every relationship of the whole diagram, `uses` included: group A
+ * depends on group B when a type of A relates to a type of B. The value is how many
+ * class-to-class relationships cross. Ordered by the edges, so deterministic.
+ */
+function groupDependencies(groupOf) {
+  const found = new Map()
+  for (const { arrow, ends } of allEdges) {
+    // `Parent <|-- Child` and `Interface <|.. Class` are written parent first: the child depends.
+    const [from, to] = arrow.startsWith('<|') ? [ends[1], ends[0]] : ends
+    const a = groupOf(from)
+    const b = groupOf(to)
+    if (!a || !b || a === b) continue
+    found.set(`${a} ${b}`, (found.get(`${a} ${b}`) ?? 0) + 1)
+  }
+  return [...found.entries()].map(([key, count]) => {
+    const [from, to] = key.split(' ')
+    return `    ${from} -->|${count}| ${to}`
+  })
+}
+
+for (const split of splits) {
+  const name = split.name
+  const packageIndex = [
+    `# Rose Window — UML class diagrams: \`${name}\` package`,
+    '',
+    GENERATED,
+    '',
+    `The \`src/${name}\` package: ${typeSummary(counts(ofPackage(name)))}. It is too`,
+    'large for one readable diagram, so it is split by concern. The concern of each file is the',
+    `\`${split.table}\` table in \`scripts/generate-uml.mjs\`; a ${name} file with a class or interface`,
+    'that is not in the table stops the generator. [All packages](README.md) ·',
+    '[the whole diagram](../uml-class-diagram.md).',
+    '',
+    '| Concern | Diagram | Files | Concrete classes | Abstract | Interfaces |',
+    '| --- | --- | --- | --- | --- | --- |',
+    ...concernNames(split).map((concern) => {
+      const { classes: c, abstract: a, interfaces: i } = counts(ofConcern(split, concern))
+      const files = concernFiles(split, concern)
+        .map((file) => `\`${file}\``)
+        .join(', ')
+      const page = `${name}-${concern}.md`
+      return `| ${concern} | [${page}](${page}) | ${files} | ${c} | ${a} | ${i} |`
+    }),
+    '',
+    '## Concern dependencies',
+    '',
+    'An arrow from one concern to another means a type of the first relates to a type of the',
+    'second (inheritance, a field, or a use); the label is how many class-to-class relationships',
+    'cross. Unlike the concern pages, this counts the `uses` dependencies too.',
+    '',
+    '```mermaid',
+    PAGE_INIT_LINE,
+    'flowchart TB',
+    ...concernNames(split).map((concern) => `    ${concern}["${concern}"]`),
+    ...groupDependencies((entry) => (entry.package === name ? entry.concern : null)),
+    '```',
+    '',
+  ].join('\n')
+  writeIfChanged(resolve(root, `docs/uml/${name}.md`), packageIndex)
+}
+
+const concernLinks = (split) =>
+  concernNames(split)
+    .map((concern) => `[${concern}](${split.name}-${concern}.md)`)
+    .join(' · ')
 const index = [
   '# Rose Window — UML class diagrams by package',
   '',
-  '<!-- Generated by scripts/generate-uml.mjs. Do not edit this file by hand. -->',
+  GENERATED,
   '',
-  'The class diagram split into one diagram per package (a folder under `src/`). The',
-  `[whole diagram](../uml-class-diagram.md) is still generated, with the notation and the import-rule report.`,
+  'The class diagram split into one diagram per package (a folder under `src/`); the `model`',
+  'and `controller` packages are split once more by concern. These pages draw only',
+  'generalization, realization and association edges. The [whole diagram](../uml-class-diagram.md)',
+  'is still generated, with every edge, the notation and the import-rule report.',
   '',
   '| Package | Diagram | Concrete classes | Abstract | Interfaces |',
   '| --- | --- | --- | --- | --- |',
   ...packageNames.map((name) => {
-    const { classes: c, abstract: a, interfaces: i } = counts(name)
-    return `| \`${name}\` | [${name}.md](${name}.md) | ${c} | ${a} | ${i} |`
+    const { classes: c, abstract: a, interfaces: i } = counts(ofPackage(name))
+    const split = splitOf(name)
+    const by = split ? `, by concern: ${concernLinks(split)}` : ''
+    return `| \`${name}\` | [${name}.md](${name}.md)${by} | ${c} | ${a} | ${i} |`
   }),
   '',
   '## Package dependencies',
   '',
   'An arrow from one package to another means a type of the first relates to a type of the',
   'second (inheritance, a field, or a use); the label is how many class-to-class relationships',
-  'cross. It is drawn from the same relationships as the class diagrams.',
+  'cross. Unlike the package pages, this counts the `uses` dependencies too.',
   '',
   '```mermaid',
+  PAGE_INIT_LINE,
   'flowchart TB',
   ...packageNames.map((name) => `    ${name}["${name}"]`),
-  ...[...packageUses.entries()].map(([key, count]) => {
-    const [from, to] = key.split(' ')
-    return `    ${from} -->|${count}| ${to}`
-  }),
+  ...groupDependencies((entry) => entry.package),
   '```',
   '',
 ].join('\n')
