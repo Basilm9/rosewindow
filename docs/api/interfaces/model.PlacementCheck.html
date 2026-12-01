@@ -17,7 +17,7 @@ it; nothing here is ever mutated.</p>
 </div></section>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">PlacementCheck</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#grid">grid</a><span class="tsd-signature-symbol">:</span> <a href="../types/model.DieGrid.html" class="tsd-signature-type tsd-kind-type-alias">DieGrid</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#constraints">constraints</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-keyword">readonly</span> (<span class="tsd-signature-keyword">readonly</span> <a href="model.CellConstraint.html" class="tsd-signature-type tsd-kind-interface">CellConstraint</a><span class="tsd-signature-symbol">[]</span>)<span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#pool">pool</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-keyword">readonly</span> <a href="model.DieData.html" class="tsd-signature-type tsd-kind-interface">DieData</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#die">die</a><span class="tsd-signature-symbol">:</span> <a href="model.DieData.html" class="tsd-signature-type tsd-kind-interface">DieData</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#target">target</a><span class="tsd-signature-symbol">:</span> <a href="model.Position.html" class="tsd-signature-type tsd-kind-interface">Position</a><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/PlacementValidator.ts#L14">src/model/PlacementValidator.ts:14</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/517f3883e1c071f4fb463cd9d9b304e699874121/src/model/PlacementValidator.ts#L14">src/model/PlacementValidator.ts:14</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -40,35 +40,35 @@ it; nothing here is ever mutated.</p>
 <div class="tsd-comment tsd-typography"><p>Current dice on the window, row-major; its length is the grid size.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/PlacementValidator.ts#L16">src/model/PlacementValidator.ts:16</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/517f3883e1c071f4fb463cd9d9b304e699874121/src/model/PlacementValidator.ts#L16">src/model/PlacementValidator.ts:16</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="constraints"><code class="tsd-tag">Readonly</code><span>constraints</span><a href="#constraints" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">constraints</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-keyword">readonly</span> (<span class="tsd-signature-keyword">readonly</span> <a href="model.CellConstraint.html" class="tsd-signature-type tsd-kind-interface">CellConstraint</a><span class="tsd-signature-symbol">[]</span>)<span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>Printed demands, same shape as the grid.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/PlacementValidator.ts#L18">src/model/PlacementValidator.ts:18</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/517f3883e1c071f4fb463cd9d9b304e699874121/src/model/PlacementValidator.ts#L18">src/model/PlacementValidator.ts:18</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="pool"><code class="tsd-tag">Readonly</code><span>pool</span><a href="#pool" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">pool</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-keyword">readonly</span> <a href="model.DieData.html" class="tsd-signature-type tsd-kind-interface">DieData</a><span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>Dice currently available to place; membership is by color+value (the draft pool's own rule).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/PlacementValidator.ts#L20">src/model/PlacementValidator.ts:20</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/517f3883e1c071f4fb463cd9d9b304e699874121/src/model/PlacementValidator.ts#L20">src/model/PlacementValidator.ts:20</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="die"><code class="tsd-tag">Readonly</code><span>die</span><a href="#die" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">die</span><span class="tsd-signature-symbol">:</span> <a href="model.DieData.html" class="tsd-signature-type tsd-kind-interface">DieData</a></div>
 <div class="tsd-comment tsd-typography"><p>The die being placed.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/PlacementValidator.ts#L22">src/model/PlacementValidator.ts:22</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/517f3883e1c071f4fb463cd9d9b304e699874121/src/model/PlacementValidator.ts#L22">src/model/PlacementValidator.ts:22</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="target"><code class="tsd-tag">Readonly</code><span>target</span><a href="#target" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">target</span><span class="tsd-signature-symbol">:</span> <a href="model.Position.html" class="tsd-signature-type tsd-kind-interface">Position</a></div>
 <div class="tsd-comment tsd-typography"><p>Where it is being placed; must be inside the grid or the check throws <code>outOfBounds</code>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/PlacementValidator.ts#L24">src/model/PlacementValidator.ts:24</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/517f3883e1c071f4fb463cd9d9b304e699874121/src/model/PlacementValidator.ts#L24">src/model/PlacementValidator.ts:24</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

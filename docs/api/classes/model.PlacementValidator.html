@@ -16,21 +16,22 @@
 violation. Pure and stateless: it never mutates its inputs and keeps nothing between calls,
 so one instance can be reused for every placement, legality preview (FR-4.13) and legal-move
 search.</p>
-<p>Order (locked by <code>tests/engine/placementValidator.test.ts</code>):</p>
+<p>Order (locked by <code>tests/model/PlacementValidator.test.ts</code>):</p>
 <ol>
-<li><code>cellOccupied</code> and 2. <code>dieNotInPool</code> — structural: is this move even possible?</li>
-<li><code>constraintMismatch</code> — the cell's own printed demand;</li>
-<li><code>adjacencyViolation</code> — the orthogonal neighbours;</li>
-<li><code>illegalFirstPlacement</code> (window empty) / 6. <code>disconnectedPlacement</code> (window not empty) —
-the window as a whole.
-The order runs from the narrowest question (this cell) outwards (neighbours, then the whole
-window), so the player is told about the most local problem first.</li>
+<li><code>cellOccupied</code> — structural: is the target cell free?</li>
+<li><code>dieNotInPool</code> — structural: is the die available to place?</li>
+<li><code>constraintMismatch</code> — the cell's own printed demand.</li>
+<li><code>adjacencyViolation</code> — the orthogonal neighbours.</li>
+<li><code>illegalFirstPlacement</code> — the window as a whole, when it is empty.</li>
+<li><code>disconnectedPlacement</code> — the window as a whole, when it is not empty.</li>
 </ol>
+<p>The order runs from the narrowest question (this cell) outwards (neighbours, then the whole
+window), so the player is told about the most local problem first.</p>
 <p>A target outside the grid is checked before every law and is a caller defect (NFR-2.4): it
 throws <a href="model.GameError.html" class="tsd-kind-class">GameError</a> <code>outOfBounds</code>, deliberately not a <a href="model.PlacementError.html" class="tsd-kind-class">PlacementError</a>.</p>
 </div></section><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/PlacementValidator.ts#L48">src/model/PlacementValidator.ts:48</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/517f3883e1c071f4fb463cd9d9b304e699874121/src/model/PlacementValidator.ts#L51">src/model/PlacementValidator.ts:51</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -82,7 +83,7 @@ are outside).</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">boolean</span></h4><p><code>true</code> when <code>position</code> names a cell of the grid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/PlacementValidator.ts#L98">src/model/PlacementValidator.ts:98</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/517f3883e1c071f4fb463cd9d9b304e699874121/src/model/PlacementValidator.ts#L101">src/model/PlacementValidator.ts:101</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="isonborderring"><code class="tsd-tag">Static</code><span>is<wbr/>On<wbr/>Border<wbr/>Ring</span><a href="#isonborderring" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -103,7 +104,7 @@ are outside).</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">boolean</span></h4><p><code>true</code> when the cell is in the first/last row or column.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/PlacementValidator.ts#L115">src/model/PlacementValidator.ts:115</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/517f3883e1c071f4fb463cd9d9b304e699874121/src/model/PlacementValidator.ts#L118">src/model/PlacementValidator.ts:118</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="countplaced"><code class="tsd-tag">Static</code><span>count<wbr/>Placed</span><a href="#countplaced" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -121,7 +122,7 @@ are outside).</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4><p>how many cells are non-null.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/PlacementValidator.ts#L129">src/model/PlacementValidator.ts:129</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/517f3883e1c071f4fb463cd9d9b304e699874121/src/model/PlacementValidator.ts#L132">src/model/PlacementValidator.ts:132</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="findviolation"><span>find<wbr/>Violation</span><a href="#findviolation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -143,7 +144,7 @@ are outside).</p>
 <h4 class="tsd-anchor-link" id="throws">Throws<a href="#throws" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>GameError <code>outOfBounds</code> when <code>check.target</code> is not an integer cell inside the grid.</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/PlacementValidator.ts#L68">src/model/PlacementValidator.ts:68</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/517f3883e1c071f4fb463cd9d9b304e699874121/src/model/PlacementValidator.ts#L71">src/model/PlacementValidator.ts:71</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="assertvalid"><span>assert<wbr/>Valid</span><a href="#assertvalid" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -167,7 +168,7 @@ are outside).</p>
 <h4 class="tsd-anchor-link" id="throws-2">Throws<a href="#throws-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>GameError <code>outOfBounds</code> when <code>check.target</code> is not an integer cell inside the grid.</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/PlacementValidator.ts#L86">src/model/PlacementValidator.ts:86</a></li></ul></aside></div></li></ul></section></section></details></div>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/517f3883e1c071f4fb463cd9d9b304e699874121/src/model/PlacementValidator.ts#L89">src/model/PlacementValidator.ts:89</a></li></ul></aside></div></li></ul></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
