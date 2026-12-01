@@ -1,0 +1,20 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "Rose Window API",
+  "entryPoints": [
+    "src/mvc/index.ts",
+    "src/model/index.ts",
+    "src/controller/index.ts",
+    "src/progression/index.ts",
+    "src/util/index.ts"
+  ],
+  "entryPointStrategy": "resolve",
+  "tsconfig": "tsconfig.json",
+  "out": "docs/api",
+  "readme": "none",
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "sort": ["source-order"],
+  "navigation": { "includeGroups": true },
+  "validation": { "notExported": false, "invalidLink": true }
+}

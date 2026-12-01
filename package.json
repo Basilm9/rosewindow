@@ -21,7 +21,8 @@
     "test:watch": "vitest",
     "e2e": "playwright test --project=chromium",
     "e2e:acceptance": "playwright test --project=acceptance",
-    "e2e:acceptance:dry": "playwright test --project=acceptance-dry"
+    "e2e:acceptance:dry": "playwright test --project=acceptance-dry",
+    "docs:api": "typedoc"
   },
   "dependencies": {
     "@xstate/react": "^6.1.0",
@@ -45,6 +46,7 @@
     "globals": "^16.0.0",
     "prettier": "^3.6.0",
     "tailwindcss": "^4.1.0",
+    "typedoc": "^0.28.20",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.35.0",
     "vite": "^7.0.0",

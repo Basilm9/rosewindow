@@ -1,0 +1,547 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>Game | Rose Window API</title><meta name="description" content="Documentation for Rose Window API"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">Rose Window API</a>
+<div id="tsd-toolbar-links"></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="../modules/model.html">model</a></li>
+<li><a href="" aria-current="page">Game</a></li></ul>
+<h1>Class Game</h1></div>
+<section class="tsd-panel tsd-comment">
+<div class="tsd-comment tsd-typography"><p>The model facade (MVC_RoseWindow.md §4, class 22): round clock, phase orchestration and the
+semantic event stream. Every rule is delegated to a model service (<code>PlacementValidator</code>,
+<code>BeamTracer</code>, <code>ScoreCalculator</code>, <code>DraftPool</code>, <code>DiceBag</code>); this class only sequences them and
+publishes one event class instance per state change through
+<a href="mvc.AbstractModel.html#notifychanged" class="tsd-kind-method">notifyChanged</a>, the only publication path. Playable with
+no view attached.</p>
+<p>Round flow (pitch §4): draw <code>draftSize</code> dice → select one → place → repeat until
+<code>placementsPerRound</code> are placed → unselected dice return to the bag → illuminate (trace the
+beam from the announced entry, score it) → announce the next entry and draw the next pool;
+after the last round the window is scored against the objectives.</p>
+<p>Event order per completed round: <code>diePlaced</code> × placements, <code>beamTraced</code>, <code>roundScored</code>, then
+the next round's <code>draftPoolRefreshed</code> or, after the last round, <code>gameOver</code>. A forfeited round
+publishes <code>roundForfeited</code> before its <code>beamTraced</code>. A rejected placement publishes
+<code>placementRejected</code> and then rethrows.</p>
+<p>All mutable state is held in <code>#private</code> fields, so it is never enumerable.</p>
+</div></section>
+<section class="tsd-panel tsd-hierarchy" data-refl="823">
+<h4>Hierarchy (<a href="../hierarchy.html#model.Game">View Summary</a>)</h4>
+<ul class="tsd-hierarchy">
+<li class="tsd-hierarchy-item"><a href="mvc.AbstractModel.html" class="tsd-signature-type tsd-kind-class">AbstractModel</a><span class="tsd-signature-symbol">&lt;</span><a href="../types/model.GameEvent.html" class="tsd-signature-type tsd-kind-type-alias">GameEvent</a><span class="tsd-signature-symbol">&gt;</span>
+<ul class="tsd-hierarchy">
+<li class="tsd-hierarchy-item"><span class="tsd-hierarchy-target">Game</span></li></ul></li></ul></section><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L52">src/model/Game.ts:52</a></li></ul></aside>
+<section class="tsd-panel-group tsd-index-group">
+<section class="tsd-panel tsd-index-panel">
+<details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h5 class="tsd-index-heading uppercase">Index</h5></summary>
+<div class="tsd-accordion-details">
+<section class="tsd-index-section">
+<h3 class="tsd-index-heading tsd-anchor-link" id="constructors">Constructors<a href="#constructors" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-index-list"><a href="#constructor" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Constructor"><use href="../assets/icons.svg#icon-512"></use></svg><span>constructor</span></a>
+</div></section>
+<section class="tsd-index-section">
+<h3 class="tsd-index-heading tsd-anchor-link" id="properties">Properties<a href="#properties" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-index-list"><a href="#config" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>config</span></a>
+<a href="#offeredpatterns" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>offered<wbr/>Patterns</span></a>
+<a href="#objectives" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>objectives</span></a>
+<a href="#entrysequence" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>entry<wbr/>Sequence</span></a>
+</div></section>
+<section class="tsd-index-section">
+<h3 class="tsd-index-heading tsd-anchor-link" id="accessors">Accessors<a href="#accessors" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-index-list"><a href="#phase" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>phase</span></a>
+<a href="#round" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>round</span></a>
+<a href="#window" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>window</span></a>
+<a href="#draftpool" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>draft<wbr/>Pool</span></a>
+<a href="#hand" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>hand</span></a>
+<a href="#refreshesremaining" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>refreshes<wbr/>Remaining</span></a>
+<a href="#placementsremaining" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>placements<wbr/>Remaining</span></a>
+<a href="#currententry" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>current<wbr/>Entry</span></a>
+<a href="#roundscores" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>round<wbr/>Scores</span></a>
+<a href="#totalscore" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>total<wbr/>Score</span></a>
+<a href="#report" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>report</span></a>
+<a href="#listenercount" class="tsd-index-link tsd-is-protected tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>listener<wbr/>Count</span></a>
+</div></section>
+<section class="tsd-index-section">
+<h3 class="tsd-index-heading tsd-anchor-link" id="methods">Methods<a href="#methods" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-index-list"><a href="#choosepattern" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>choose<wbr/>Pattern</span></a>
+<a href="#selectdie" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>select<wbr/>Die</span></a>
+<a href="#cancelselection" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>cancel<wbr/>Selection</span></a>
+<a href="#refreshdraft" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>refresh<wbr/>Draft</span></a>
+<a href="#placedie" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>place<wbr/>Die</span></a>
+<a href="#forfeitround" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>forfeit<wbr/>Round</span></a>
+<a href="#legalplacementsfor" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>legal<wbr/>Placements<wbr/>For</span></a>
+<a href="#haslegalmove" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>has<wbr/>Legal<wbr/>Move</span></a>
+<a href="#addmodellistener" class="tsd-index-link tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>add<wbr/>Model<wbr/>Listener</span></a>
+<a href="#removemodellistener" class="tsd-index-link tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>Model<wbr/>Listener</span></a>
+<a href="#notifychanged" class="tsd-index-link tsd-is-protected tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>notify<wbr/>Changed</span></a>
+</div></section></div></details></section></section>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="constructors-1">Constructors<a href="#constructors-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
+<section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="constructor"><span>constructor</span><a href="#constructor" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="constructorgame"><span class="tsd-signature-keyword">new</span> <span class="tsd-kind-constructor-signature">Game</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">config</span><span class="tsd-signature-symbol">:</span> <a href="model.GameConfig.html" class="tsd-signature-type tsd-kind-class">GameConfig</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">Game</a><a href="#constructorgame" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Builds a seeded game in <code>patternSelection</code>. The construction order is load-bearing: one
+seeded stream feeds, in this order, the dice-bag shuffle, the pattern offer, the objective
+deal and the entry sample; changing it changes every seeded run and the golden master.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">config</span>: <a href="model.GameConfig.html" class="tsd-signature-type tsd-kind-class">GameConfig</a></span>
+<div class="tsd-comment tsd-typography"><p>the run parameters (seed, rounds, grid size, …).</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Game</a></h4>
+<div class="tsd-comment tsd-typography">
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws">Throws<a href="#throws" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p><code>invalidArgument</code> if <code>config.rounds</code> exceeds the number of entry points
+for <code>config.gridSize</code> (from <a href="model.SeededRandom.html#sample-2" class="tsd-kind-method">SeededRandom.sample</a>); cannot happen with the defaults.</p>
+</div></div><aside class="tsd-sources">
+<p>Overrides <a href="mvc.AbstractModel.html">AbstractModel</a>.<a href="mvc.AbstractModel.html#constructor">constructor</a></p>
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L115">src/model/Game.ts:115</a></li></ul></aside></div></li></ul></section></section></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="properties-1">Properties<a href="#properties-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
+<section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="config"><code class="tsd-tag">Readonly</code><span>config</span><a href="#config" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">config</span><span class="tsd-signature-symbol">:</span> <a href="model.GameConfig.html" class="tsd-signature-type tsd-kind-class">GameConfig</a></div>
+<div class="tsd-comment tsd-typography"><p>The immutable run parameters this game was built from.</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L54">src/model/Game.ts:54</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="offeredpatterns"><code class="tsd-tag">Readonly</code><span>offered<wbr/>Patterns</span><a href="#offeredpatterns" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">offeredPatterns</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-keyword">readonly</span> <span class="tsd-signature-symbol">[</span><a href="model.WindowPattern.html" class="tsd-signature-type tsd-kind-class">WindowPattern</a><span class="tsd-signature-symbol">,</span> <a href="model.WindowPattern.html" class="tsd-signature-type tsd-kind-class">WindowPattern</a><span class="tsd-signature-symbol">]</span></div>
+<div class="tsd-comment tsd-typography"><p>The two window patterns offered for this seed (FR-1.3).</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L57">src/model/Game.ts:57</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="objectives"><code class="tsd-tag">Readonly</code><span>objectives</span><a href="#objectives" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">objectives</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/model.DealtObjectives.html" class="tsd-signature-type tsd-kind-interface">DealtObjectives</a></div>
+<div class="tsd-comment tsd-typography"><p>The three public objectives and the private objective dealt for this seed (FR-2.1, FR-2.2).</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L60">src/model/Game.ts:60</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="entrysequence"><code class="tsd-tag">Readonly</code><span>entry<wbr/>Sequence</span><a href="#entrysequence" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">entrySequence</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-keyword">readonly</span> <a href="model.EntryPoint.html" class="tsd-signature-type tsd-kind-class">EntryPoint</a><span class="tsd-signature-symbol">[]</span></div>
+<div class="tsd-comment tsd-typography"><p>The beam entry announced for each round, one per round in round order (FR-5.1).</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L63">src/model/Game.ts:63</a></li></ul></aside></section></section></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Accessors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="accessors-1">Accessors<a href="#accessors-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
+<section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="phase"><span>phase</span><a href="#phase" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li>
+<div class="tsd-signature" id="phasephase"><span class="tsd-signature-keyword">get</span> <span class="tsd-kind-get-signature">phase</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <a href="../types/model.GamePhase.html" class="tsd-signature-type tsd-kind-type-alias">GamePhase</a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>The current phase.</p>
+</div>
+<h4 class="tsd-returns-title">Returns <a href="../types/model.GamePhase.html" class="tsd-signature-type tsd-kind-type-alias">GamePhase</a></h4><p><code>patternSelection</code>, <code>draft</code>, <code>place</code> or <code>gameOver</code>.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L131">src/model/Game.ts:131</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="round"><span>round</span><a href="#round" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li>
+<div class="tsd-signature" id="roundround"><span class="tsd-signature-keyword">get</span> <span class="tsd-kind-get-signature">round</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>The current round, 1-based.</p>
+</div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4><p>the round number (stays at the last round after game over).</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L139">src/model/Game.ts:139</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="window"><span>window</span><a href="#window" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li>
+<div class="tsd-signature" id="windowwindow"><span class="tsd-signature-keyword">get</span> <span class="tsd-kind-get-signature">window</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <a href="model.GlassWindow.html" class="tsd-signature-type tsd-kind-class">GlassWindow</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>The player's stained-glass window, once chosen.</p>
+</div>
+<h4 class="tsd-returns-title">Returns <a href="model.GlassWindow.html" class="tsd-signature-type tsd-kind-class">GlassWindow</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>the live window, or <code>null</code> before a pattern is chosen.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L147">src/model/Game.ts:147</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="draftpool"><span>draft<wbr/>Pool</span><a href="#draftpool" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li>
+<div class="tsd-signature" id="draftpooldraftpool"><span class="tsd-signature-keyword">get</span> <span class="tsd-kind-get-signature">draftPool</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <a href="model.DraftPool.html" class="tsd-signature-type tsd-kind-class">DraftPool</a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>The dice visible this round.</p>
+</div>
+<h4 class="tsd-returns-title">Returns <a href="model.DraftPool.html" class="tsd-signature-type tsd-kind-class">DraftPool</a></h4><p>the live draft pool.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L155">src/model/Game.ts:155</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="hand"><span>hand</span><a href="#hand" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li>
+<div class="tsd-signature" id="handhand"><span class="tsd-signature-keyword">get</span> <span class="tsd-kind-get-signature">hand</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <a href="model.Die.html" class="tsd-signature-type tsd-kind-class">Die</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>The selected die.</p>
+</div>
+<h4 class="tsd-returns-title">Returns <a href="model.Die.html" class="tsd-signature-type tsd-kind-class">Die</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>the held die, or <code>null</code> when nothing is selected.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L163">src/model/Game.ts:163</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="refreshesremaining"><span>refreshes<wbr/>Remaining</span><a href="#refreshesremaining" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li>
+<div class="tsd-signature" id="refreshesremainingrefreshesremaining"><span class="tsd-signature-keyword">get</span> <span class="tsd-kind-get-signature">refreshesRemaining</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>One optional seeded recast is available each run (FR-3.6).</p>
+</div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4><p>1 before the recast is used, 0 after.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L171">src/model/Game.ts:171</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="placementsremaining"><span>placements<wbr/>Remaining</span><a href="#placementsremaining" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li>
+<div class="tsd-signature" id="placementsremainingplacementsremaining"><span class="tsd-signature-keyword">get</span> <span class="tsd-kind-get-signature">placementsRemaining</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Placements left before the current round illuminates.</p>
+</div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4><p><code>placementsPerRound</code> minus the dice committed this round.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L179">src/model/Game.ts:179</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="currententry"><span>current<wbr/>Entry</span><a href="#currententry" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li>
+<div class="tsd-signature" id="currententrycurrententry"><span class="tsd-signature-keyword">get</span> <span class="tsd-kind-get-signature">currentEntry</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <a href="model.EntryPoint.html" class="tsd-signature-type tsd-kind-class">EntryPoint</a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>The entry point announced for the current round (FR-5.1).</p>
+</div>
+<h4 class="tsd-returns-title">Returns <a href="model.EntryPoint.html" class="tsd-signature-type tsd-kind-class">EntryPoint</a></h4><p><code>entrySequence[round - 1]</code>.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L187">src/model/Game.ts:187</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="roundscores"><span>round<wbr/>Scores</span><a href="#roundscores" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li>
+<div class="tsd-signature" id="roundscoresroundscores"><span class="tsd-signature-keyword">get</span> <span class="tsd-kind-get-signature">roundScores</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-keyword">readonly</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Beam score of each finished round.</p>
+</div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-keyword">readonly</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span></h4><p>the scores in round order (read-only view of the live list).</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L195">src/model/Game.ts:195</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="totalscore"><span>total<wbr/>Score</span><a href="#totalscore" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li>
+<div class="tsd-signature" id="totalscoretotalscore"><span class="tsd-signature-keyword">get</span> <span class="tsd-kind-get-signature">totalScore</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>The running beam total.</p>
+</div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4><p>the sum of <a href="#roundscores" class="tsd-kind-accessor">Game.roundScores</a>.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L203">src/model/Game.ts:203</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="report"><span>report</span><a href="#report" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li>
+<div class="tsd-signature" id="reportreport"><span class="tsd-signature-keyword">get</span> <span class="tsd-kind-get-signature">report</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <a href="model.ScoreReport.html" class="tsd-signature-type tsd-kind-class">ScoreReport</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>The itemized final score once the game is over. <code>totalScore</code> remains the running beam
+total; the final score is <code>report.total</code> = beam total + objective lines (pitch §4).</p>
+</div>
+<h4 class="tsd-returns-title">Returns <a href="model.ScoreReport.html" class="tsd-signature-type tsd-kind-class">ScoreReport</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>the report, or <code>null</code> during play.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L212">src/model/Game.ts:212</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member tsd-is-protected tsd-is-inherited">
+<h3 class="tsd-anchor-link" id="listenercount"><code class="tsd-tag">Protected</code><span>listener<wbr/>Count</span><a href="#listenercount" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures tsd-is-protected tsd-is-inherited">
+<li>
+<div class="tsd-signature" id="listenercountlistenercount"><span class="tsd-signature-keyword">get</span> <span class="tsd-kind-get-signature">listenerCount</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Number of registered listeners (diagnostics and tests).</p>
+</div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4><aside class="tsd-sources">
+<p>Inherited from AbstractModel.listenerCount</p>
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/mvc/AbstractModel.ts#L43">src/mvc/AbstractModel.ts:43</a></li></ul></aside></div></li></ul></section></section></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="methods-1">Methods<a href="#methods-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
+<section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="choosepattern"><span>choose<wbr/>Pattern</span><a href="#choosepattern" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="choosepattern-1"><span class="tsd-kind-call-signature">choosePattern</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">id</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#choosepattern-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Commits the window choice and draws the opening draft pool; publishes <code>draftPoolRefreshed</code>.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">id</span>: <span class="tsd-signature-type">string</span></span>
+<div class="tsd-comment tsd-typography"><p>the id of one of <a href="#offeredpatterns" class="tsd-kind-property">Game.offeredPatterns</a>.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
+<div class="tsd-comment tsd-typography">
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-1">Throws<a href="#throws-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p><code>invalidPhase</code> outside <code>patternSelection</code>; <code>unknownPattern</code> when <code>id</code> is
+not one of the offered patterns (message <code>unknown pattern id: &quot;&lt;id&gt;&quot;</code>). The game is
+unchanged after either.</p>
+</div></div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L244">src/model/Game.ts:244</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="selectdie"><span>select<wbr/>Die</span><a href="#selectdie" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="selectdie-1"><span class="tsd-kind-call-signature">selectDie</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">die</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/model.DieData.html" class="tsd-signature-type tsd-kind-interface">DieData</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#selectdie-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Takes a visible die into the hand (it leaves the pool). Legal while the round is being
+placed (<code>draft</code> or <code>place</code>); selecting again returns the held die to the end of the pool
+first, so the hand always holds at most one (FR-3.3). Publishes no event.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">die</span>: <a href="../interfaces/model.DieData.html" class="tsd-signature-type tsd-kind-interface">DieData</a></span>
+<div class="tsd-comment tsd-typography"><p>the die to take; plain data is allowed, matched by colour and value (FR-4.3).</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
+<div class="tsd-comment tsd-typography">
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-2">Throws<a href="#throws-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p><code>invalidPhase</code> outside <code>draft</code>/<code>place</code>.</p>
+</div>
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-3">Throws<a href="#throws-3" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p><code>dieNotInPool</code> when no visible die matches; hand and pool unchanged.</p>
+</div></div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L260">src/model/Game.ts:260</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="cancelselection"><span>cancel<wbr/>Selection</span><a href="#cancelselection" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="cancelselection-1"><span class="tsd-kind-call-signature">cancelSelection</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#cancelselection-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Returns the selected die to the visible pool without consuming a turn. Publishes no event.</p>
+</div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
+<div class="tsd-comment tsd-typography">
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-4">Throws<a href="#throws-4" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p><code>invalidPhase</code> outside <code>place</code>.</p>
+</div></div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L275">src/model/Game.ts:275</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="refreshdraft"><span>refresh<wbr/>Draft</span><a href="#refreshdraft" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="refreshdraft-1"><span class="tsd-kind-call-signature">refreshDraft</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#refreshdraft-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Recasts the unplaced draft once per run (FR-3.6), from the same seeded bag. The held die
+returns too. A partial round keeps its placements and draws only its existing number of
+unplaced dice; this never adds turns or score. Publishes <code>draftPoolRefreshed</code>.</p>
+</div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
+<div class="tsd-comment tsd-typography">
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-5">Throws<a href="#throws-5" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p><code>invalidPhase</code> outside <code>draft</code>/<code>place</code>; <code>refreshSpent</code> when the recast is
+used. The game is unchanged after either.</p>
+</div></div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L289">src/model/Game.ts:289</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="placedie"><span>place<wbr/>Die</span><a href="#placedie" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="placedie-1"><span class="tsd-kind-call-signature">placeDie</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">position</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/model.Position.html" class="tsd-signature-type tsd-kind-interface">Position</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#placedie-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Places the held die at the target and publishes <code>diePlaced</code>; the last placement of a round
+then returns the unplaced dice, illuminates and advances (see <a href="#" class="tsd-kind-class">Game</a>). A placement that
+breaks a law publishes <code>placementRejected</code> and then rethrows; window, hand and pool are
+unchanged (NFR-2.1). Only a <a href="model.PlacementError.html" class="tsd-kind-class">PlacementError</a> is published: <code>outOfBounds</code> is a caller
+defect, not a placement law, and is rethrown silently.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">position</span>: <a href="../interfaces/model.Position.html" class="tsd-signature-type tsd-kind-interface">Position</a></span>
+<div class="tsd-comment tsd-typography"><p>the target cell.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
+<div class="tsd-comment tsd-typography">
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-6">Throws<a href="#throws-6" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>for the first broken law of the six (FR-4.9).</p>
+</div>
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-7">Throws<a href="#throws-7" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p><code>invalidPhase</code> outside <code>place</code> or with an empty hand; <code>outOfBounds</code> for a
+target outside the grid.</p>
+</div></div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L312">src/model/Game.ts:312</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="forfeitround"><span>forfeit<wbr/>Round</span><a href="#forfeitround" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="forfeitround-1"><span class="tsd-kind-call-signature">forfeitRound</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#forfeitround-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Deadlock escape (FR-6.2): when no visible or held die has any legal placement, the round is
+forfeited — the unplaced dice return to the bag and the beam still illuminates and scores the
+existing glass, exactly as a played round would. Publishes <code>roundForfeited</code>, then the round's
+<code>beamTraced</code>, <code>roundScored</code> and next <code>draftPoolRefreshed</code> (or <code>gameOver</code>).</p>
+</div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
+<div class="tsd-comment tsd-typography">
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-8">Throws<a href="#throws-8" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p><code>invalidPhase</code> outside <code>draft</code>/<code>place</code>; <code>legalMovesRemain</code> while any die
+fits. The game is unchanged after either.</p>
+</div></div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L351">src/model/Game.ts:351</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="legalplacementsfor"><span>legal<wbr/>Placements<wbr/>For</span><a href="#legalplacementsfor" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="legalplacementsfor-1"><span class="tsd-kind-call-signature">legalPlacementsFor</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">die</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/model.DieData.html" class="tsd-signature-type tsd-kind-interface">DieData</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-keyword">readonly</span> <a href="../interfaces/model.Position.html" class="tsd-signature-type tsd-kind-interface">Position</a><span class="tsd-signature-symbol">[]</span><a href="#legalplacementsfor-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>All legal cells for an available (visible or held) die; asks the validator per cell.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">die</span>: <a href="../interfaces/model.DieData.html" class="tsd-signature-type tsd-kind-interface">DieData</a></span>
+<div class="tsd-comment tsd-typography"><p>the die to test; plain data is allowed, matched by colour and value.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-keyword">readonly</span> <a href="../interfaces/model.Position.html" class="tsd-signature-type tsd-kind-interface">Position</a><span class="tsd-signature-symbol">[]</span></h4><p>the legal cells in row-major order; empty outside active play or for a die that is
+neither visible nor held.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L371">src/model/Game.ts:371</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="haslegalmove"><span>has<wbr/>Legal<wbr/>Move</span><a href="#haslegalmove" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="haslegalmove-1"><span class="tsd-kind-call-signature">hasLegalMove</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><a href="#haslegalmove-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Whether any visible or held die fits somewhere; selecting the last legal die cannot forfeit it.</p>
+</div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">boolean</span></h4><p><code>true</code> when <a href="#legalplacementsfor" class="tsd-kind-method">Game.legalPlacementsFor</a> is non-empty for some available die.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/model/Game.ts#L401">src/model/Game.ts:401</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member tsd-is-inherited">
+<h3 class="tsd-anchor-link" id="addmodellistener"><span>add<wbr/>Model<wbr/>Listener</span><a href="#addmodellistener" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures tsd-is-inherited">
+<li class="tsd-is-inherited">
+<div class="tsd-signature tsd-anchor-link" id="addmodellistener-1"><span class="tsd-kind-call-signature">addModelListener</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">listener</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/mvc.ModelListener.html" class="tsd-signature-type tsd-kind-interface">ModelListener</a><span class="tsd-signature-symbol">&lt;</span><a href="../types/model.GameEvent.html" class="tsd-signature-type tsd-kind-type-alias">GameEvent</a><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">()</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span><a href="#addmodellistener-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Registers <code>listener</code> for every later event. Registering an already registered listener
+leaves a single registration (and keeps its original position).</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">listener</span>: <a href="../interfaces/mvc.ModelListener.html" class="tsd-signature-type tsd-kind-interface">ModelListener</a><span class="tsd-signature-symbol">&lt;</span><a href="../types/model.GameEvent.html" class="tsd-signature-type tsd-kind-type-alias">GameEvent</a><span class="tsd-signature-symbol">&gt;</span></span>
+<div class="tsd-comment tsd-typography"><p>The listener to register.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-symbol">()</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span></h4><p>An idempotent unsubscribe function (calling it twice is harmless).</p>
+<aside class="tsd-sources">
+<p>Inherited from <a href="mvc.AbstractModel.html">AbstractModel</a>.<a href="mvc.AbstractModel.html#addmodellistener">addModelListener</a></p>
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/mvc/AbstractModel.ts#L26">src/mvc/AbstractModel.ts:26</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member tsd-is-inherited">
+<h3 class="tsd-anchor-link" id="removemodellistener"><span>remove<wbr/>Model<wbr/>Listener</span><a href="#removemodellistener" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures tsd-is-inherited">
+<li class="tsd-is-inherited">
+<div class="tsd-signature tsd-anchor-link" id="removemodellistener-1"><span class="tsd-kind-call-signature">removeModelListener</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">listener</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/mvc.ModelListener.html" class="tsd-signature-type tsd-kind-interface">ModelListener</a><span class="tsd-signature-symbol">&lt;</span><a href="../types/model.GameEvent.html" class="tsd-signature-type tsd-kind-type-alias">GameEvent</a><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#removemodellistener-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Removes <code>listener</code>; a no-op if it is not registered.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">listener</span>: <a href="../interfaces/mvc.ModelListener.html" class="tsd-signature-type tsd-kind-interface">ModelListener</a><span class="tsd-signature-symbol">&lt;</span><a href="../types/model.GameEvent.html" class="tsd-signature-type tsd-kind-type-alias">GameEvent</a><span class="tsd-signature-symbol">&gt;</span></span>
+<div class="tsd-comment tsd-typography"><p>The listener to remove.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
+<p>Inherited from <a href="mvc.AbstractModel.html">AbstractModel</a>.<a href="mvc.AbstractModel.html#removemodellistener">removeModelListener</a></p>
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/mvc/AbstractModel.ts#L38">src/mvc/AbstractModel.ts:38</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member tsd-is-protected tsd-is-inherited">
+<h3 class="tsd-anchor-link" id="notifychanged"><code class="tsd-tag">Protected</code><span>notify<wbr/>Changed</span><a href="#notifychanged" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures tsd-is-protected tsd-is-inherited">
+<li class="tsd-is-inherited">
+<div class="tsd-signature tsd-anchor-link" id="notifychanged-1"><span class="tsd-kind-call-signature">notifyChanged</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">event</span><span class="tsd-signature-symbol">:</span> <a href="../types/model.GameEvent.html" class="tsd-signature-type tsd-kind-type-alias">GameEvent</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#notifychanged-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>The notification loop: sends <code>event</code> to each registered listener in registration order,
+synchronously. Iterates a snapshot taken at the start of dispatch, so a listener removed
+during dispatch still receives this event, and a listener added during dispatch receives
+only later events (same semantics as the reference <code>Game.#emit</code>).</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">event</span>: <a href="../types/model.GameEvent.html" class="tsd-signature-type tsd-kind-type-alias">GameEvent</a></span>
+<div class="tsd-comment tsd-typography"><p>The event to publish; every listener receives this exact object.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
+<div class="tsd-comment tsd-typography">
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-9">Throws<a href="#throws-9" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>Whatever a listener throws: the exception propagates to the caller unchanged and
+the remaining listeners do not receive the event.</p>
+</div></div><aside class="tsd-sources">
+<p>Inherited from <a href="mvc.AbstractModel.html">AbstractModel</a>.<a href="mvc.AbstractModel.html#notifychanged">notifyChanged</a></p>
+<ul>
+<li>Defined in <a href="https://github.com/Basilm9/rosewindow/blob/613dd738bcd218618ef80c8951ce6406c0bec80d/src/mvc/AbstractModel.ts#L57">src/mvc/AbstractModel.ts:57</a></li></ul></aside></div></li></ul></section></section></details></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-external" name="external"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>External</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details">
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Constructors</summary>
+<div><a href="#constructor"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Constructor"><use href="../assets/icons.svg#icon-512"></use></svg><span>constructor</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Properties</summary>
+<div><a href="#config"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>config</span></a><a href="#offeredpatterns"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>offered<wbr/>Patterns</span></a><a href="#objectives"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>objectives</span></a><a href="#entrysequence"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>entry<wbr/>Sequence</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Accessors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Accessors</summary>
+<div><a href="#phase"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>phase</span></a><a href="#round"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>round</span></a><a href="#window"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>window</span></a><a href="#draftpool"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>draft<wbr/>Pool</span></a><a href="#hand"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>hand</span></a><a href="#refreshesremaining"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>refreshes<wbr/>Remaining</span></a><a href="#placementsremaining"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>placements<wbr/>Remaining</span></a><a href="#currententry"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>current<wbr/>Entry</span></a><a href="#roundscores"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>round<wbr/>Scores</span></a><a href="#totalscore"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>total<wbr/>Score</span></a><a href="#report"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>report</span></a><a href="#listenercount" class="tsd-is-protected tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>listener<wbr/>Count</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Methods</summary>
+<div><a href="#choosepattern"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>choose<wbr/>Pattern</span></a><a href="#selectdie"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>select<wbr/>Die</span></a><a href="#cancelselection"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>cancel<wbr/>Selection</span></a><a href="#refreshdraft"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>refresh<wbr/>Draft</span></a><a href="#placedie"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>place<wbr/>Die</span></a><a href="#forfeitround"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>forfeit<wbr/>Round</span></a><a href="#legalplacementsfor"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>legal<wbr/>Placements<wbr/>For</span></a><a href="#haslegalmove"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>has<wbr/>Legal<wbr/>Move</span></a><a href="#addmodellistener" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>add<wbr/>Model<wbr/>Listener</span></a><a href="#removemodellistener" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>Model<wbr/>Listener</span></a><a href="#notifychanged" class="tsd-is-protected tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>notify<wbr/>Changed</span></a></div></details></div></details></div>
+<div class="site-menu">
+<nav class="tsd-navigation"><a href="../index.html">Rose Window API</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
+<div class="overlay"></div></body></html>

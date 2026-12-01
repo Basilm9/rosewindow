@@ -9,7 +9,7 @@
  * Rules: no `if` or loops inside a test (tables use `it.each`, auto-play lives in fixtures),
  * expected values are literal constants, exceptions propagate.
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { Game, GameError, createGameConfig } from '@model'
 import type { DieData } from '@model'
 import { GameController } from '@controller/GameController'
@@ -27,6 +27,15 @@ import {
   wrap,
 } from './fixtures'
 import type { PauseFrom } from './fixtures'
+import { coverage, untaken } from './transitionCoverage'
+import { gameStatechart } from '@controller/gameStatechart'
+
+// Transition coverage (docs/statechart-test-criteria.md): every actor this file creates reports its
+// microsteps; the last test checks that every transition of the game statechart was taken.
+vi.mock('xstate', async (importOriginal) => {
+  const { withCoverage } = await import('./transitionCoverage')
+  return withCoverage(await importOriginal<typeof import('xstate')>())
+})
 
 /** A die that is never in the seed-3 opening pool (blue 2, yellow 5, red 5, red 2, blue 6). */
 const PURPLE_6: DieData = { color: 'purple', value: 6 }
@@ -121,13 +130,25 @@ describe('GameController — draft', () => {
     expect(game.refreshesRemaining).toBe(0)
   })
 
-  it('T9 draft → forfeit → illuminate: seed 7 Clerestory deadlocks after the AT-07 corner placement', () => {
+  it('T9 place → forfeit → illuminate: seed 7 Clerestory deadlocks right after the AT-07 corner placement', () => {
     const { game, controller } = makeController(7, true)
     const kinds = recordKinds(game)
     controller.choosePattern('clerestory')
     controller.selectDie(BLUE_1)
     controller.placeDie(CORNER)
     expect(kinds).toContain('roundForfeited')
+    expect(game.round).toBe(2)
+    expect(controller.statePath).toBe('round.draft')
+  })
+
+  it('T9b draft → forfeit → illuminate: booting on a deadlocked model with nothing in hand', () => {
+    const game = new Game(createGameConfig(7))
+    game.choosePattern('clerestory')
+    game.selectDie(BLUE_1)
+    game.placeDie(CORNER)
+    const kinds = recordKinds(game)
+    const { controller } = wrap(game, true)
+    expect(kinds).toEqual(['roundForfeited', 'beamTraced', 'roundScored', 'draftPoolRefreshed'])
     expect(game.round).toBe(2)
     expect(controller.statePath).toBe('round.draft')
   })
@@ -609,5 +630,12 @@ describe('GameController — ported from tests/machine/gameMachine.test.ts', () 
     expect(controller.placeDie({ row: 0, col: 0 })).toBe(false)
     expect(controller.beamAnimationDone()).toBe(false)
     expect(controller.statePath).toBe('setup')
+  })
+})
+
+describe('game statechart — transition coverage (all transitions, guard branches and eventless included)', () => {
+  it('C1 every transition of the game statechart was taken by a test in this file', () => {
+    expect(untaken(gameStatechart)).toEqual([])
+    expect(coverage(gameStatechart)).toEqual({ taken: coverage(gameStatechart).total, total: coverage(gameStatechart).total })
   })
 })

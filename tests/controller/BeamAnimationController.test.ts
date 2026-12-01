@@ -8,7 +8,7 @@
  * are ported on `beamStatechart` (`ported:`). Rules: no `if` or loops inside a test (stepping and
  * tracing live in helpers outside the tests), expected values are literal constants.
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createActor } from 'xstate'
 import { BeamTracer, Direction, EntryPoint, Game, createGameConfig } from '@model'
 import type { BeamPath, DieGrid } from '@model'
@@ -18,6 +18,14 @@ import type { BeamRun, BeamStep } from '@controller/BeamAnimationController'
 import { bestPair } from '../helpers/autoPlayer'
 import { parseGrid } from '../helpers/board'
 import { FakeScheduler } from './FakeScheduler'
+import { coverage, untaken } from './transitionCoverage'
+
+// Transition coverage (docs/statechart-test-criteria.md): every actor this file creates reports its
+// microsteps; the last test checks that every transition of the beam statechart was taken.
+vi.mock('xstate', async (importOriginal) => {
+  const { withCoverage } = await import('./transitionCoverage')
+  return withCoverage(await importOriginal<typeof import('xstate')>())
+})
 
 /**
  * Traces a grid with the model's tracer, cap 5.
@@ -354,5 +362,12 @@ describe('beam statechart — ported from tests/machine/beamMachine.test.ts', ()
     advance(actor)
     expect(actor.getSnapshot().status).toBe('done')
     expect(actor.getSnapshot().context.index).toBe(4)
+  })
+})
+
+describe('beam statechart — transition coverage (all transitions, guard branches and eventless included)', () => {
+  it('C1 every transition of the beam statechart was taken by a test in this file', () => {
+    expect(untaken(beamStatechart)).toEqual([])
+    expect(coverage(beamStatechart)).toEqual({ taken: coverage(beamStatechart).total, total: coverage(beamStatechart).total })
   })
 })

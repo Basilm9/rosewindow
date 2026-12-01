@@ -89,9 +89,10 @@ export function refractionOf(color: DieColor): Refraction {
  * The game controller (MVC_RoseWindow.md §4, class 25): the single gateway from user gestures to
  * the game statechart. It owns the statechart actor; each gesture becomes one statechart event,
  * sent only when `snapshot.can(event)` allows it (NFR-2.3, NFR-6.5). Every refusal and every
- * `GameError` is reported to the attached {@link View} as non-blocking feedback; the model is
- * never touched by a refused gesture. No React: views reach it through `useGame` (until prompt 58)
- * and read state through {@link GameController.getSnapshot} and {@link GameController.game}.
+ * `GameError` is reported to the attached {@link mvc!View} as non-blocking feedback; the model is
+ * never touched by a refused gesture. No React: views reach it through `useGameController` and
+ * `useGameSnapshot` (`src/view/gameControllerHooks.ts`) and read state through
+ * {@link GameController.getSnapshot} and {@link GameController.game}.
  */
 export class GameController extends AbstractController<Game> {
   /** The running statechart actor. */
