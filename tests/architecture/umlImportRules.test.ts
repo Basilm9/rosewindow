@@ -463,8 +463,26 @@ describe('model and controller diagrams by concern', { timeout: UML_TEST_TIMEOUT
         expect(text, name).toContain("'clusterBkg':'#FFFFFF','clusterBorder':'#808080'")
         expect(text, name).toContain("'darkMode':false")
       }
+      // Every Mermaid block of the split pages (class diagrams and both index flowcharts) uses a
+      // mid-grey line visible on white and on GitHub's dark #0d1117, and a white svg background.
+      const initLines = [...first.values()].flatMap((text) =>
+        text.split('\n').filter((line) => line.startsWith('%%{init:')),
+      )
+      const blocks = [...first.values()].flatMap((text) => text.match(/^```mermaid$/gm) ?? [])
+      expect(initLines).toHaveLength(blocks.length)
+      expect(initLines.length).toBeGreaterThan(0)
+      expect(first.get('README.md')).toContain('flowchart TB')
+      expect(first.get('model.md')).toContain('flowchart TB')
+      for (const line of initLines) {
+        expect(line).toContain("'lineColor':'#8C8C8C'")
+        expect(line).toContain("'arrowheadColor':'#8C8C8C'")
+        expect(line).toContain("'themeCSS':'svg { background-color: #FFFFFF; }'")
+        expect(line).not.toContain('#404040')
+      }
       // The whole diagram keeps its own init line.
       expect(whole).not.toContain('clusterBkg')
+      expect(whole).not.toContain('themeCSS')
+      expect(whole).toContain("'lineColor':'#404040'")
       const timestamp = new Date('2020-01-01T00:00:00Z')
       for (const name of first.keys())
         utimesSync(join(root, 'docs/uml', name), timestamp, timestamp)

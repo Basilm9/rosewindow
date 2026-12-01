@@ -617,14 +617,19 @@ const PAGE_THEME = {
   classText: '#000000',
   textColor: '#000000',
   titleColor: '#000000',
-  lineColor: '#404040',
+  // Mid grey: edges between frames are drawn on the page background, so they must stay visible
+  // on GitHub's white (light) and #0d1117 (dark) pages alike.
+  lineColor: '#8C8C8C',
+  arrowheadColor: '#8C8C8C',
   edgeLabelBackground: '#FFFFFF',
   clusterBkg: '#FFFFFF',
   clusterBorder: '#808080',
 }
+/** Paints the diagram itself white, so it reads as one card where the renderer honours it. */
+const PAGE_THEME_CSS = 'svg { background-color: #FFFFFF; }'
 const PAGE_INIT_LINE = `%%{init: {'theme':'base','themeVariables':{${Object.entries(PAGE_THEME)
   .map(([key, value]) => `'${key}':${typeof value === 'string' ? `'${value}'` : value}`)
-  .join(',')}}}}%%`
+  .join(',')}},'themeCSS':'${PAGE_THEME_CSS}'}}%%`
 const byId = new Map(entries.map((entry) => [entry.id, entry]))
 const EDGE = /^\s+(\S+) (<\|--|<\|\.\.|-->|\.\.>) (\S+)/
 const writeIfChanged = (path, text) => {
