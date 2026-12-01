@@ -7,8 +7,7 @@ import type { WindowPattern } from './WindowPattern'
 
 /**
  * Row-major window contents, zero-or-one die per cell: `grid[row][col]`. This is the snapshot
- * shape `PlacementValidator`, `BeamTracer` and the objectives consume (moved here from
- * `engine/placementValidator.ts` in Prompt 21).
+ * shape `PlacementValidator`, `BeamTracer` and the objectives consume.
  */
 export type DieGrid = readonly (readonly (Die | null)[])[]
 

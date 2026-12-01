@@ -33,12 +33,15 @@ type PlacementLaw = (check: PlacementCheck) => PlacementViolation | null
  * so one instance can be reused for every placement, legality preview (FR-4.13) and legal-move
  * search.
  *
- * Order (locked by `tests/engine/placementValidator.test.ts`):
- *   1. `cellOccupied` and 2. `dieNotInPool` — structural: is this move even possible?
- *   3. `constraintMismatch` — the cell's own printed demand;
- *   4. `adjacencyViolation` — the orthogonal neighbours;
- *   5. `illegalFirstPlacement` (window empty) / 6. `disconnectedPlacement` (window not empty) —
- *      the window as a whole.
+ * Order (locked by `tests/model/PlacementValidator.test.ts`):
+ *
+ * 1. `cellOccupied` — structural: is the target cell free?
+ * 2. `dieNotInPool` — structural: is the die available to place?
+ * 3. `constraintMismatch` — the cell's own printed demand.
+ * 4. `adjacencyViolation` — the orthogonal neighbours.
+ * 5. `illegalFirstPlacement` — the window as a whole, when it is empty.
+ * 6. `disconnectedPlacement` — the window as a whole, when it is not empty.
+ *
  * The order runs from the narrowest question (this cell) outwards (neighbours, then the whole
  * window), so the player is told about the most local problem first.
  *

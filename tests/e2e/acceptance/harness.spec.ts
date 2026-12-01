@@ -81,7 +81,7 @@ test.describe('acceptance harness', () => {
   })
 
   // eslint-disable-next-line no-empty-pattern -- Playwright requires the fixtures argument
-  test('H6 logResult writes the policy once and numbers faults after F-04', ({}, info) => {
+  test('H6 logResult writes the policy once and numbers faults after F-05', ({}, info) => {
     const root = join(info.outputDir, 'results')
     logResult({ at: 'AT-00', urls: ['/?seed=3'], notes: 'a | b' }, root)
     logResult({ at: 'AT-00', result: 'Fail', urls: ['/'] }, root)
@@ -89,9 +89,20 @@ test.describe('acceptance harness', () => {
     const text = readFileSync(join(root, 'results.md'), 'utf8')
     expect(text.split(MOCKUP_POLICY)).toHaveLength(2)
     expect(text).toContain('| Pass |  | `/?seed=3` |  | a \\| b |')
-    expect(text).toContain('| Fail | F-05 |')
     expect(text).toContain('| Fail | F-06 |')
-    expect(nextFaultId('')).toBe('F-05')
+    expect(text).toContain('| Fail | F-07 |')
+    expect(text).not.toContain('F-05')
+    expect(nextFaultId('')).toBe('F-06')
+  })
+
+  // eslint-disable-next-line no-empty-pattern -- Playwright requires the fixtures argument
+  test('H9 logResult records a recurring known fault under its own ID', ({}, info) => {
+    const root = join(info.outputDir, 'results')
+    logResult({ at: 'AT-00', result: 'Fail', fault: 'F-04', urls: ['/'] }, root)
+    logResult({ at: 'AT-00', result: 'Fail', urls: ['/'] }, root)
+    const text = readFileSync(join(root, 'results.md'), 'utf8')
+    expect(text).toContain('| Fail | F-04 |')
+    expect(text).toContain('| Fail | F-06 |')
   })
 
   test('H8 a screenshot waits for entrance animations, unless told not to', async ({

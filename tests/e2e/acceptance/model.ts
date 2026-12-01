@@ -8,7 +8,9 @@ import type { Candidate } from '../../../src/util/autoPlayer'
 import { Game as GameModel } from '../../../src/model/Game'
 import type { Game } from '../../../src/model/Game'
 import { createGameConfig } from '../../../src/model/GameConfig'
-import { ACHIEVEMENTS, PROFILE_STORAGE_KEY } from '../../../src/progression/profile'
+import { ACHIEVEMENTS, PROFILE_STORAGE_KEY, dailyKey } from '../../../src/progression/profile'
+import { ChallengeCodec } from '../../../src/progression/ChallengeCodec'
+import type { DailyWindow, FriendChallenge } from '../../../src/progression/ChallengeCodec'
 import type { CellConstraint } from '../../../src/model/CellConstraint'
 import { ScoreCalculator } from '../../../src/model/ScoreCalculator'
 import { PlacementValidator } from '../../../src/model/PlacementValidator'
@@ -17,8 +19,33 @@ import type { DieGrid } from '../../../src/model/GlassWindow'
 import { GameError } from '../../../src/model/GameError'
 import type { PlacementViolation } from '../../../src/model/GameError'
 
-export { GameError, PROFILE_STORAGE_KEY, bestPair, fastForward, legalPairs }
-export type { Candidate, CellConstraint, Die, DieGrid, Game, PlacementViolation }
+export { GameError, PROFILE_STORAGE_KEY, bestPair, dailyKey, fastForward, legalPairs }
+export type {
+  Candidate,
+  CellConstraint,
+  DailyWindow,
+  Die,
+  DieGrid,
+  FriendChallenge,
+  Game,
+  PlacementViolation,
+}
+
+/**
+ * The daily window for `date` as the model derives it: the same `ChallengeCodec.daily` that the
+ * app's pause-menu entry calls with the browser's clock (the `dailyChallenge` shim delegates here).
+ */
+export function dailyChallenge(date: Date): DailyWindow {
+  return new ChallengeCodec().daily(date)
+}
+
+/**
+ * A challenge code (or a link carrying one) decoded by the same `ChallengeCodec.decode` the app
+ * runs on `?challenge=`; `null` when the codec refuses it.
+ */
+export function decodeChallenge(code: string): FriendChallenge | null {
+  return new ChallengeCodec().decode(code)
+}
 
 /** A printed demand as plain data. */
 export type Demand =

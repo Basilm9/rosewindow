@@ -209,13 +209,18 @@ export interface ResultRow {
   readonly at: string
   /** Default `Pass`. A result starting with `Fail` gets the next fault ID. */
   readonly result?: string
+  /** A known fault that recurred (e.g. `F-04`), used instead of the next fault ID on a Fail. */
+  readonly fault?: string
   readonly urls: readonly string[]
   readonly shots?: ShotLog
   readonly notes?: string
 }
 
-/** F-01 to F-04 were found in the dry run of the reference build (ctxt/acceptance_tests.md). */
-const LAST_KNOWN_FAULT = 4
+/**
+ * F-01 to F-05 are taken (ctxt/acceptance_tests.md): F-01 to F-04 from the dry run of the
+ * reference build, F-05 the round ribbon fixed in prompt 58. New faults start at F-06.
+ */
+const LAST_KNOWN_FAULT = 5
 
 /** The next unused fault ID, given the text of results.md. */
 export function nextFaultId(results: string): string {
@@ -249,7 +254,7 @@ export function logResult(row: ResultRow, root = outputRoot()): void {
     new Date().toLocaleDateString('en-CA'),
     row.at,
     result,
-    result.startsWith('Fail') ? nextFaultId(readFileSync(file, 'utf8')) : '',
+    result.startsWith('Fail') ? (row.fault ?? nextFaultId(readFileSync(file, 'utf8'))) : '',
     row.urls.map((url) => `\`${url}\``).join('<br>'),
     row.shots?.describe() ?? '',
     row.notes ?? '',

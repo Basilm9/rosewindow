@@ -17,8 +17,7 @@ import type { ScoreReport } from './ScoreReport'
  * arguments and freezes the instance. No class here raises an exception.
  *
  * Every class offers `toData()`, returning the legacy plain union member (`kind` + payload, no
- * `source`); the `*Data` types below spell out those plain shapes inside the model package
- * (the model may not import `src/engine`).
+ * `source`); the `*Data` types below spell out those plain shapes inside the model package.
  * @packageDocumentation
  */
 
