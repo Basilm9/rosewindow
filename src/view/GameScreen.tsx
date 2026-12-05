@@ -241,14 +241,16 @@ export function GameScreen({
   // to clear (round 1: at once) and then shows for its full 1.5 s, every round (F-05, FR-5.1).
   const round = animating ? game.roundScores.length : game.round
   const playing = path === 'round.draft' || path === 'round.place'
-  const [banner, setBanner] = useState<number | null>(null)
+  // The round and its light direction are read together when the ribbon opens (F-06): a round can
+  // forfeit while its ribbon is still up, and the model then already holds the next round's entry.
+  const [banner, setBanner] = useState<{ round: number; direction: string } | null>(null)
   const bannerFor = useRef(0)
   useEffect(() => {
     if (!playing || done || burst !== null || bannerFor.current === game.round) return
     bannerFor.current = game.round
-    setBanner(game.round)
+    setBanner({ round: game.round, direction: game.currentEntry.direction.name })
     sfx.roundStart()
-  }, [playing, done, burst, game.round])
+  }, [playing, done, burst, game.round, game.currentEntry])
   useEffect(() => {
     if (banner === null) return
     const timer = setTimeout(() => setBanner(null), 1500)
@@ -402,10 +404,10 @@ export function GameScreen({
         )}
         {banner !== null && burst === null && (
           <RoundBanner
-            key={banner}
-            round={banner}
+            key={banner.round}
+            round={banner.round}
             rounds={game.config.rounds}
-            direction={game.currentEntry.direction.name}
+            direction={banner.direction}
           />
         )}
       </main>
