@@ -1,0 +1,22 @@
+# AT-17: /?seed=3&round=2, reducedMotion: reduce, 1280×900
+- 'grid "Glass window pattern: Lancet"':
+  - row "row 1, column 1, empty, requires blue glass row 1, column 2, empty, any color or value row 1, column 3, empty, any color or value row 1, column 4, empty, requires purple glass":
+    - gridcell "row 1, column 1, empty, requires blue glass"
+    - gridcell "row 1, column 2, empty, any color or value"
+    - gridcell "row 1, column 3, empty, any color or value"
+    - gridcell "row 1, column 4, empty, requires purple glass"
+  - row "row 2, column 1, yellow 5 die row 2, column 2, empty, any color or value row 2, column 3, empty, requires value 4 row 2, column 4, empty, any color or value":
+    - gridcell "row 2, column 1, yellow 5 die"
+    - gridcell "row 2, column 2, empty, any color or value"
+    - gridcell "row 2, column 3, empty, requires value 4"
+    - gridcell "row 2, column 4, empty, any color or value"
+  - row "row 3, column 1, empty, any color or value row 3, column 2, red 2 die row 3, column 3, empty, any color or value row 3, column 4, empty, any color or value":
+    - gridcell "row 3, column 1, empty, any color or value"
+    - gridcell "row 3, column 2, red 2 die"
+    - gridcell "row 3, column 3, empty, any color or value"
+    - gridcell "row 3, column 4, empty, any color or value"
+  - row "row 4, column 1, empty, requires green glass row 4, column 2, empty, any color or value row 4, column 3, empty, any color or value row 4, column 4, empty, requires red glass":
+    - gridcell "row 4, column 1, empty, requires green glass"
+    - gridcell "row 4, column 2, empty, any color or value"
+    - gridcell "row 4, column 3, empty, any color or value"
+    - gridcell "row 4, column 4, empty, requires red glass"
