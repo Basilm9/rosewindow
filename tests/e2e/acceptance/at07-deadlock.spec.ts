@@ -1,5 +1,16 @@
 import { expect, test } from '@playwright/test'
-import { ShotLog, expectScores, freshPage, logFailure, logResult, playMove, playMoves, startSeeded } from './harness'
+import {
+  ShotLog,
+  elementsSettled,
+  expectScores,
+  freshPage,
+  logFailure,
+  logResult,
+  playMove,
+  playMoves,
+  reportRevealed,
+  startSeeded,
+} from './harness'
 import { bestPair, fastForward, legalPairs } from './model'
 import type { Candidate, Game } from './model'
 
@@ -48,13 +59,21 @@ test('AT-07 deadlocked round', async ({ browser }) => {
   urls = ['/?seed=7']
 
   const probe = fastForward(7, 1)
-  if (!probe.offeredPatterns.some((p) => p.id === 'clerestory') || !freshReplica().draftPool.dice.some((d) => d.color === 'blue' && d.value === 1)) {
+  if (
+    !probe.offeredPatterns.some((p) => p.id === 'clerestory') ||
+    !freshReplica().draftPool.dice.some((d) => d.color === 'blue' && d.value === 1)
+  ) {
     logResult({ at: 'AT-07', result: 'Fail', urls, notes: 'AT-07 precondition not met at seed 7' })
     throw new Error('AT-07 precondition not met at seed 7')
   }
   const strategy = (Object.keys(STRATEGIES) as Strategy[]).find((s) => preflight(s) !== null)
   if (strategy === undefined) {
-    logResult({ at: 'AT-07', result: 'Fail', urls, notes: 'no deadlock reached on seed 7 / Clerestory' })
+    logResult({
+      at: 'AT-07',
+      result: 'Fail',
+      urls,
+      notes: 'no deadlock reached on seed 7 / Clerestory',
+    })
     throw new Error('no deadlock reached on seed 7 / Clerestory')
   }
   const { moves, F } = preflight(strategy)!
@@ -81,13 +100,21 @@ test('AT-07 deadlocked round', async ({ browser }) => {
     await expect(banner).toContainText('The beam still scores')
     await expect(page.getByRole('dialog')).toHaveCount(0)
     message = (await banner.textContent()) ?? ''
+    // The forfeit beam keeps moving, so the page never settles while the message is up: wait for
+    // the message and the last placed die to finish drawing, then photograph the beam as it is.
+    const last = moves.at(-1)?.target ?? CORNER
+    await elementsSettled(banner, page.getByTestId(`die-r${last.row}c${last.col}`))
     await shots.take(page, 'forfeit', 'forfeit', { settle: false })
 
     replica.forfeitRound()
-    await expect(page.getByTestId('beam-layer')).toHaveAttribute('data-settled', 'true', { timeout: 15_000 })
+    await expect(page.getByTestId('beam-layer')).toHaveAttribute('data-settled', 'true', {
+      timeout: 15_000,
+    })
     await expectScores(page, replica)
     await expect(
-      page.getByTestId('round-scores').getByLabel(`round ${F} scored ${replica.roundScores[F - 1]}`),
+      page
+        .getByTestId('round-scores')
+        .getByLabel(`round ${F} scored ${replica.roundScores[F - 1]}`),
     ).toBeVisible()
     await shots.take(page, 'forfeit-beam', 'beam')
   })
@@ -96,6 +123,7 @@ test('AT-07 deadlocked round', async ({ browser }) => {
     await playMoves(page, replica, 'end')
     await expect(page.getByTestId('game-over')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByTestId('round-scores').locator('[aria-label^="round "]')).toHaveCount(8)
+    await reportRevealed(page)
     await shots.take(page, 'report', 'report')
   })
 

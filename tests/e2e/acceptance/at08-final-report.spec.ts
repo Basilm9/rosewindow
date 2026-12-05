@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test'
-import { ShotLog, freshPage, logFailure, logResult, playMoves, startSeeded } from './harness'
+import {
+  ShotLog,
+  freshPage,
+  logFailure,
+  logResult,
+  playMoves,
+  reportRevealed,
+  startSeeded,
+} from './harness'
 import { PROFILE_STORAGE_KEY, achievementTitle, replicaFor } from './model'
 
 /** The stored profile fields this test reads. */
@@ -48,18 +56,28 @@ test('AT-08 complete a run and review the score', async ({ browser }) => {
     const lines = page.getByTestId('score-lines')
     await expect(lines.locator('.tally__row')).toHaveCount(report.lines.length + 1)
     expect(
-      (await lines.locator('strong').evaluateAll((all) => all.map((line) => line.getAttribute('aria-label')!))).sort(),
+      (
+        await lines
+          .locator('strong')
+          .evaluateAll((all) => all.map((line) => line.getAttribute('aria-label')!))
+      ).sort(),
     ).toEqual(
-      [...report.lines.map((line) => `${line.name} scored ${line.points}`), `Beam scored ${report.beamTotal}`].sort(),
+      [
+        ...report.lines.map((line) => `${line.name} scored ${line.points}`),
+        `Beam scored ${report.beamTotal}`,
+      ].sort(),
     )
     expect(report.beamTotal).toBe(156)
-    expect(report.lines.reduce((sum, line) => sum + line.points, report.beamTotal)).toBe(report.total)
+    expect(report.lines.reduce((sum, line) => sum + line.points, report.beamTotal)).toBe(
+      report.total,
+    )
     await expect(page.getByTestId('final-total')).toHaveText(String(report.total))
     expect(report.tier).toBe(impliedTier)
     await expect(page.getByTestId('final-tier')).toHaveText(impliedTier)
     const finished = page.getByLabel('Your finished window')
     await expect(finished.locator('.results__pane')).toHaveCount(16)
     await expect(finished.locator('.results__pane > *')).toHaveCount(16)
+    await reportRevealed(page)
     await shots.take(page, 'report', 'report')
 
     await expect(page.getByText('New personal best')).toBeVisible()
@@ -97,7 +115,10 @@ test('AT-08 complete a run and review the score', async ({ browser }) => {
     expect(
       await page
         .getByRole('gridcell')
-        .evaluateAll((all) => all.filter((cell) => cell.getAttribute('aria-label')!.includes(', empty, ')).length),
+        .evaluateAll(
+          (all) =>
+            all.filter((cell) => cell.getAttribute('aria-label')!.includes(', empty, ')).length,
+        ),
     ).toBe(16)
     await expect(page.getByTestId('beam-total')).toHaveText('0')
     await shots.take(page, 'new-run', 'setup')

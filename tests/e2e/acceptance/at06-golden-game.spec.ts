@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test'
 import type { Browser } from '@playwright/test'
-import { ShotLog, freshPage, logFailure, logResult, playMoves, startSeeded } from './harness'
+import {
+  ShotLog,
+  freshPage,
+  logFailure,
+  logResult,
+  playMoves,
+  reportRevealed,
+  startSeeded,
+} from './harness'
 import { autoPlayed, replicaFor } from './model'
 
 const GOLDEN_ROUNDS = [5, 5, 31, 16, 2, 7, 53, 37] as const
@@ -18,7 +26,11 @@ interface RunResult {
 }
 
 /** Plays seed 3, Novice Rose, with the max-flex auto-player in a fresh context of `browser`. */
-async function goldenRun(browser: Browser, label: 'run1' | 'run2', shots: ShotLog): Promise<RunResult> {
+async function goldenRun(
+  browser: Browser,
+  label: 'run1' | 'run2',
+  shots: ShotLog,
+): Promise<RunResult> {
   const { page, urls } = await freshPage(browser)
   await startSeeded(page, 3, 'novice-rose')
   const replica = replicaFor(3, 'novice-rose')
@@ -27,8 +39,13 @@ async function goldenRun(browser: Browser, label: 'run1' | 'run2', shots: ShotLo
   const rounds = await page
     .getByTestId('round-scores')
     .locator('[aria-label^="round "]')
-    .evaluateAll((all) => all.map((pip) => Number(pip.getAttribute('aria-label')!.split(' scored ')[1])))
-  const beamLabel = await page.getByTestId('score-lines').getByLabel(/^Beam scored /).getAttribute('aria-label')
+    .evaluateAll((all) =>
+      all.map((pip) => Number(pip.getAttribute('aria-label')!.split(' scored ')[1])),
+    )
+  const beamLabel = await page
+    .getByTestId('score-lines')
+    .getByLabel(/^Beam scored /)
+    .getAttribute('aria-label')
   const result: RunResult = {
     rounds,
     beamTotal: Number(await page.getByTestId('beam-total').textContent()),
@@ -38,6 +55,7 @@ async function goldenRun(browser: Browser, label: 'run1' | 'run2', shots: ShotLo
     tier: (await page.getByTestId('final-tier').textContent())!,
     urls,
   }
+  await reportRevealed(page)
   await shots.take(page, `${label}-report`, 'report')
   await page.context().close()
   return result

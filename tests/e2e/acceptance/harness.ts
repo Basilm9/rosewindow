@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
-import type { Browser, BrowserContextOptions, Page } from '@playwright/test'
+import type { Browser, BrowserContextOptions, Locator, Page } from '@playwright/test'
 import { bestPair } from './model'
 import type { Candidate, Game } from './model'
 
@@ -94,9 +94,72 @@ export async function runningAnimations(page: Page): Promise<number> {
     () =>
       document
         .getAnimations()
-        .filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity)
-        .length,
+        .filter(
+          (a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity,
+        ).length,
   )
+}
+
+/**
+ * Waits until each element is visible and its own animations (its subtree's included) have
+ * ended, while the rest of the page may keep moving. For a screenshot that must catch a
+ * transient message fully drawn during a beam, where waiting for the whole page to settle
+ * would outlast the message.
+ */
+export async function elementsSettled(...locators: Locator[]): Promise<void> {
+  for (const locator of locators) {
+    await expect(locator).toBeVisible()
+    await expect
+      .poll(
+        () =>
+          locator.evaluate(
+            (element) =>
+              element
+                .getAnimations({ subtree: true })
+                .filter(
+                  (a) =>
+                    a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity,
+                ).length,
+          ),
+        { timeout: 10_000 },
+      )
+      .toBe(0)
+  }
+}
+
+export interface ReportOptions {
+  /** Whether the run earns XP, so the report shows the level and XP bar. Default true; a fast-forwarded (practice) run does not. */
+  readonly rewards?: boolean
+}
+
+/**
+ * Waits until the final report has fully appeared. Its reveal is a chain of timed beats (tally
+ * lines, total count-up, tier stamp, then the rewards and buttons), with no CSS animation
+ * running between two beats, so `ShotLog.take`'s settle alone can fire too early. This waits for
+ * the last beat itself: the tier badge stamped, the rewards block (XP bar when `rewards`) and the
+ * action buttons shown, the total counted up to the final score, and every animation ended.
+ */
+export async function reportRevealed(
+  page: Page,
+  { rewards = true }: ReportOptions = {},
+): Promise<void> {
+  const report = page.getByTestId('game-over')
+  await expect(report).toBeVisible({ timeout: BEAM_TIMEOUT })
+  await expect(report.locator('.results__after')).toHaveClass(/\bresults__after--in\b/, {
+    timeout: 15_000,
+  })
+  await expect(report.locator('.medal')).toHaveClass(/\bmedal--in\b/)
+  await expect(page.getByTestId('final-tier')).toBeVisible()
+  if (rewards) {
+    const xp = page.getByTestId('earned-rewards')
+    await expect(xp.locator('.xp__level')).toBeVisible()
+    await expect(xp.locator('.xp__bar')).toBeVisible()
+  }
+  await expect(page.getByTestId('play-again')).toBeVisible()
+  const total = page.getByTestId('final-total')
+  const score = ((await total.getAttribute('aria-label')) ?? '').replace('final score ', '')
+  await expect(total).toHaveText(score)
+  await expect.poll(() => runningAnimations(page), { timeout: 10_000 }).toBe(0)
 }
 
 /** Numbered screenshots of one test, each remembered with the mockup it is compared with. */
@@ -172,7 +235,10 @@ export async function expectScores(page: Page, replica: Game): Promise<void> {
 export async function playMove(page: Page, replica: Game, move: Candidate): Promise<void> {
   const { color, value } = move.die
   const { row, col } = move.target
-  await page.getByRole('button', { name: `select ${color} ${value}`, exact: true }).first().click()
+  await page
+    .getByRole('button', { name: `select ${color} ${value}`, exact: true })
+    .first()
+    .click()
   await expect(page.getByTestId('held-die')).toBeVisible()
   await page.getByTestId(`cell-r${row}c${col}`).click()
   await expect(page.getByTestId(`die-r${row}c${col}`)).toBeVisible()
@@ -197,7 +263,8 @@ export async function playMoves(
   while (replica.phase !== 'gameOver' && replica.round < last) {
     const scored = replica.roundScores.length
     const move = pick(replica)
-    if (move === null) throw new Error(`no move chosen in round ${replica.round}, which is not deadlocked`)
+    if (move === null)
+      throw new Error(`no move chosen in round ${replica.round}, which is not deadlocked`)
     await playMove(page, replica, move)
     forfeitDeadlocks(replica)
     if (replica.roundScores.length > scored) await expectScores(page, replica)
@@ -217,10 +284,11 @@ export interface ResultRow {
 }
 
 /**
- * F-01 to F-05 are taken (ctxt/acceptance_tests.md): F-01 to F-04 from the dry run of the
- * reference build, F-05 the round ribbon fixed in prompt 58. New faults start at F-06.
+ * F-01 to F-06 are taken (ctxt/acceptance_tests.md): F-01 to F-04 from the dry run of the
+ * reference build, F-05 the round ribbon fixed in prompt 58, F-06 the ribbon's direction after
+ * an automatic forfeit, found in the official run's screenshot review. New faults start at F-07.
  */
-const LAST_KNOWN_FAULT = 5
+const LAST_KNOWN_FAULT = 6
 
 /** The next unused fault ID, given the text of results.md. */
 export function nextFaultId(results: string): string {
@@ -259,7 +327,9 @@ export function logResult(row: ResultRow, root = outputRoot()): void {
     row.shots?.describe() ?? '',
     row.notes ?? '',
   ]
-  const line = cells.map((cell) => cell.replaceAll('|', '\\|').replace(/\s*\n\s*/g, ' ')).join(' | ')
+  const line = cells
+    .map((cell) => cell.replaceAll('|', '\\|').replace(/\s*\n\s*/g, ' '))
+    .join(' | ')
   appendFileSync(file, `| ${line} |\n`)
 }
 

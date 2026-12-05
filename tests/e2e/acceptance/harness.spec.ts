@@ -9,10 +9,11 @@ import {
   logResult,
   nextFaultId,
   playMoves,
+  reportRevealed,
   runningAnimations,
   startSeeded,
 } from './harness'
-import { replicaFor } from './model'
+import { fastForward, replicaFor } from './model'
 
 /**
  * Checks of the harness itself (prompt 62, isolation protocol). They write only to their own
@@ -45,7 +46,9 @@ test.describe('acceptance harness', () => {
     await page.context().close()
   })
 
-  test('H3 playMoves plays round 1 of the golden game and the scores agree', async ({ browser }) => {
+  test('H3 playMoves plays round 1 of the golden game and the scores agree', async ({
+    browser,
+  }) => {
     const { page } = await freshPage(browser)
     await startSeeded(page, 3, 'novice-rose')
     const replica = replicaFor(3, 'novice-rose')
@@ -81,7 +84,7 @@ test.describe('acceptance harness', () => {
   })
 
   // eslint-disable-next-line no-empty-pattern -- Playwright requires the fixtures argument
-  test('H6 logResult writes the policy once and numbers faults after F-05', ({}, info) => {
+  test('H6 logResult writes the policy once and numbers faults after F-06', ({}, info) => {
     const root = join(info.outputDir, 'results')
     logResult({ at: 'AT-00', urls: ['/?seed=3'], notes: 'a | b' }, root)
     logResult({ at: 'AT-00', result: 'Fail', urls: ['/'] }, root)
@@ -89,10 +92,10 @@ test.describe('acceptance harness', () => {
     const text = readFileSync(join(root, 'results.md'), 'utf8')
     expect(text.split(MOCKUP_POLICY)).toHaveLength(2)
     expect(text).toContain('| Pass |  | `/?seed=3` |  | a \\| b |')
-    expect(text).toContain('| Fail | F-06 |')
     expect(text).toContain('| Fail | F-07 |')
-    expect(text).not.toContain('F-05')
-    expect(nextFaultId('')).toBe('F-06')
+    expect(text).toContain('| Fail | F-08 |')
+    expect(text).not.toContain('F-06')
+    expect(nextFaultId('')).toBe('F-07')
   })
 
   // eslint-disable-next-line no-empty-pattern -- Playwright requires the fixtures argument
@@ -102,7 +105,7 @@ test.describe('acceptance harness', () => {
     logResult({ at: 'AT-00', result: 'Fail', urls: ['/'] }, root)
     const text = readFileSync(join(root, 'results.md'), 'utf8')
     expect(text).toContain('| Fail | F-04 |')
-    expect(text).toContain('| Fail | F-06 |')
+    expect(text).toContain('| Fail | F-07 |')
   })
 
   test('H8 a screenshot waits for entrance animations, unless told not to', async ({
@@ -116,6 +119,30 @@ test.describe('acceptance harness', () => {
     await shots.take(page, 'moving', 'setup', { settle: false })
     expect(await runningAnimations(page)).toBeGreaterThan(0)
     await shots.take(page, 'still', 'setup')
+    expect(await runningAnimations(page)).toBe(0)
+    await page.context().close()
+  })
+
+  test('H10 reportRevealed waits for the whole final report, not just its first beat', async ({
+    browser,
+  }) => {
+    test.setTimeout(120_000)
+    const { page } = await freshPage(browser)
+    await startSeeded(page, 3, 'novice-rose', 8)
+    await playMoves(page, fastForward(3, 8), 'end')
+    const report = page.getByTestId('game-over')
+    await expect(report).toBeVisible()
+    // The report is on screen while its reveal is still under way: that is the case to wait out.
+    await expect(report.locator('.results__after')).not.toHaveClass(/\bresults__after--in\b/)
+    // A fast-forwarded run is a practice window: no XP, so no level or XP bar.
+    await reportRevealed(page, { rewards: false })
+    await expect(report.locator('.medal')).toHaveClass(/\bmedal--in\b/)
+    await expect(report.locator('.results__after')).toHaveClass(/\bresults__after--in\b/)
+    await expect(page.getByTestId('play-again')).toBeVisible()
+    const score = (await page.getByTestId('final-total').getAttribute('aria-label'))!
+    expect(await page.getByTestId('final-total').textContent()).toBe(
+      score.replace('final score ', ''),
+    )
     expect(await runningAnimations(page)).toBe(0)
     await page.context().close()
   })
