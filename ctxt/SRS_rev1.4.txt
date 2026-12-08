@@ -4,7 +4,7 @@ Software Requirements Specification
 
 CS 4398 — Software Engineering Capstone
 
-Group 18 — Round Rock Section (CRN 17403)
+Group 12 — Round Rock Section (CRN 17403)
 
 Texas State University
 
@@ -108,7 +108,7 @@ Primary responsibility for each section is annotated in the right-hand column, a
 
 This document specifies the requirements for Rose Window, a single-player stained-glass puzzle game that runs in a web browser. It states what the system does, not how it is built, and it is written so that every requirement can be demonstrated to have been met.
 
-The intended readers are the course instructor, acting as the customer; the members of Group 18, acting as the development organization; and any engineer who later maintains the system. It serves as the contract between those parties concerning the product’s behavior and its required quality attributes.
+The intended readers are the course instructor, acting as the customer; the members of Group 12, acting as the development organization; and any engineer who later maintains the system. It serves as the contract between those parties concerning the product’s behavior and its required quality attributes.
 
 Revision 1.1 extends the specification to cover the progression, persistence, and challenge capabilities added since revision 1.0, and corrects a statement in §5.2 that the product had outgrown. Where a capability is deliberately excluded it is recorded as such in §5.2 rather than omitted silently, so that the boundary of the contract is unambiguous. Revision 1.2 adds the requirements of the mobile overhaul and rewords FR-1.5 and FR-12.2 to match the build. Revision 1.3 adds the safety properties of §4.6, a reliability measure (NFR-1.8), and time limits on the restore delay and the response to a tap (NFR-3.6, NFR-3.7). Revision 1.4 labels the scenario that opens each task in §3 and adds the acceptance tests of Appendix C.
 
@@ -838,7 +838,7 @@ Standards and method references
 
 Project sources
 
--   Rose Window source repository, Group 18. The requirements in §3 and §4 were derived from the implementation on the main line as of 24 September 2026.
+-   Rose Window source repository, Group 12. The requirements in §3 and §4 were derived from the implementation on the main line as of 24 September 2026.
 
 -   Rose Window design pitch, rose-window-pitch.md, the source document from which the rules of the game derive.
 
